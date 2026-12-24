@@ -32,6 +32,7 @@
     nl:{count:'31 tools · Altijd gratis'},
     tr:{count:'31 araç · Her zaman ücretsiz'}
   };
+  const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const list=document.createElement('div');list.id='toolora-extra-tools';
   const translate=window.tooloraTranslate||((s)=>s);
   list.innerHTML=defs.map(([id,name,desc])=>'<button class="tool" type="button" data-extra="'+id+'"><span class="tool-icon">✦</span><span><b>'+esc(translate(name))+'</b><small>'+esc(translate(desc+'.'))+'</small></span></button>').join('');
@@ -43,7 +44,6 @@
   workspace.appendChild(panel);
   const old=['#input-label','#input','#stats','.actions','.privacy','#advanced-tool-panel'];
   const showBase=show=>old.forEach(s=>{const e=workspace.querySelector(s);if(e){e.hidden=!show;e.style.display=show?'':'none';}});
-  const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   function open(id){
     const d=defs.find(x=>x[0]===id);if(!d)return;
     showBase(false);panel.hidden=false;
