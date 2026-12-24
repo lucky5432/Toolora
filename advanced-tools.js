@@ -43,6 +43,7 @@
       $('#advanced-download',panel).hidden=true;
     }else $('#advanced-download',panel).hidden=true;
     $('#advanced-preview',panel).innerHTML='';
+    if(window.matchMedia('(max-width:760px)').matches)setTimeout(()=>workspace.scrollIntoView({behavior:'smooth',block:'start'}),80);
   }
   async function run(){
     const btn=$('#advanced-run',panel);btn.disabled=true;status('Processing…');
