@@ -46,7 +46,7 @@
         $('#tool-title').textContent=tr(({ 'pdf-merge':'pdfMerge','pdf-split':'pdfSplit','image-compress':'compress','image-resize':'resize','qr':'qr','password':'password' })[id]);
         $('.advanced-intro h3',panel).textContent=tr(map[0]);
         $('.advanced-intro p',panel).textContent=tr(map[1]);
-        const labels=$('.advanced-fields label',panel);
+        const labels=Array.from(panel.querySelectorAll('.advanced-fields label'));
         labels.forEach((label,i)=>{
           const key=map[2][i];if(!key)return;
           const input=label.querySelector('input,textarea,select');
@@ -58,7 +58,7 @@
         });
         const run=$('#advanced-run',panel);if(run)run.textContent=tr(id==='password'?'generate':'run');
         if(id==='password'){
-          const buttons=$('.advanced-actions button',panel);
+          const buttons=Array.from(panel.querySelectorAll('.advanced-actions button'));
           if(buttons[1])buttons[1].textContent=tr('copy');
           if(buttons[2])buttons[2].textContent=tr('clear');
           const out=$('#password-result',panel);if(out)out.placeholder=tr('placeholder');
