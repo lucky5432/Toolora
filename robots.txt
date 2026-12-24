@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://toolora.pages.dev/sitemap.xml
