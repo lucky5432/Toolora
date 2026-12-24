@@ -1,6 +1,5 @@
 import fs from "node:fs";
 import path from "node:path";
-
 const root = process.cwd();
 const langs = ["en", "de", "fr", "es", "it", "pt", "nl", "tr"];
 const base = "https://toolora.c87pm7jgww.workers.dev/";
@@ -11,11 +10,9 @@ const aliases = {
   "json-formatter": { de: "json-formatierer" },
   "word-counter": { de: "textzaehler" }
 };
-const englishRoot = path.join(root, "en");
-const slugs = fs.readdirSync(englishRoot, { withFileTypes: true })
-  .filter(entry => entry.isDirectory() && fs.existsSync(path.join(englishRoot, entry.name, "index.html")))
+const slugs = fs.readdirSync(path.join(root, "en"), { withFileTypes: true })
+  .filter(entry => entry.isDirectory() && fs.existsSync(path.join(root, "en", entry.name, "index.html")))
   .map(entry => entry.name);
-
 let changed = 0;
 const missing = [];
 for (const englishSlug of slugs) {
@@ -33,13 +30,10 @@ for (const englishSlug of slugs) {
       `<link rel="alternate" hreflang="${code}" href="${base}${code}/${paths[code].slug}/">`
     );
     if (paths.en) alternates.push(`<link rel="alternate" hreflang="x-default" href="${base}en/${paths.en.slug}/">`);
-    html = html.replace(/<link[^>]*hreflang=["'][^"']+["'][^>]*>[ \\t\\r\\n]*/gi, "");
-    const canonical = /(<link[^>]*rel=["']canonical["'][^>]*>[ \\t\\r\\n]*)/i;
-    if (!canonical.test(html)) {
-      console.error("Missing canonical; skipped:", target.file);
-      continue;
-    }
-    html = html.replace(canonical, "$1" + alternates.join(nl + "    ") + nl + "    ");
+    html = html.replace(/<link[^>]*hreflang=["'][^"']+["'][^>]*>/gi, "");
+    const canonical = /(<link[^>]*rel=["']canonical["'][^>]*>)/i;
+    if (!canonical.test(html)) { console.error("Missing canonical; skipped:", target.file); continue; }
+    html = html.replace(canonical, "$1" + nl + "    " + alternates.join(nl + "    "));
     fs.writeFileSync(target.file, html);
     changed++;
   }
