@@ -66,3 +66,7 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,te
 .tool-category-items .tool:hover{background:rgba(36,72,137,.42);border-color:rgba(60,190,255,.34)}
 .tool-category-items .tool-icon{flex-shrink:0}
 @media(max-width:760px){.tool-search{max-width:none}.tool-search-input{height:46px}}
+
+.tool-icon-svg{background:linear-gradient(145deg,#176fe0,#5145c5)!important;color:#fff}
+.tool-icon-svg svg{display:block;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tool-category-group .tool-icon-svg{box-shadow:0 5px 15px rgba(26,120,255,.2)}
