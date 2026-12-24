@@ -2,9 +2,9 @@
   const menu=document.querySelector('.tool-menu'), workspace=document.querySelector('.workspace');
   if(!menu||!workspace||document.getElementById('toolora-extra-tools')) return;
   const defs=[
-    ['pdf-compress','PDF compressor','Reduce PDF file size'],
+    ['pdf-compress','PDF optimizer','Optimize PDF structure; size reduction is not guaranteed'],
     ['pdf-rotate','PDF rotator','Rotate PDF pages'],
-    ['pdf-sign','Sign PDF','Add a drawn signature'],
+    ['pdf-sign','Sign PDF','Add a text signature to the first page'],
     ['pdf-to-jpg','PDF to JPG','Convert PDF pages to images'],
     ['jpg-to-pdf','JPG to PDF','Create a PDF from images'],
     ['webp-convert','WebP converter','Convert images to WebP'],
@@ -69,7 +69,14 @@
     try{
       if(['pdf-rotate','pdf-compress','pdf-sign'].includes(id)){
         const f=document.getElementById('x-file').files[0];if(!f)throw Error('Choose a PDF file.');
-        const {PDFDocument,degrees}=await lib(),pdf=await PDFDocument.load(await f.arrayBuffer());
+        const {PDFDocument,degrees}=await lib(),pdf=await PDFDocument.load(await f.arrayBuffer(),{updateMetadata:false});
+        if(id==='pdf-compress'){
+          const bytes=await pdf.save({useObjectStreams:true}),blob=new Blob([bytes],{type:'application/pdf'});
+          save(blob,'toolora-optimized.pdf');
+          const delta=f.size-blob.size;
+          status.textContent=delta>0?'Optimized PDF: '+(delta/1024).toFixed(1)+' KB smaller. Structural optimization only; embedded images are not recompressed.':'The re-saved PDF is '+(Math.abs(delta)/1024).toFixed(1)+' KB larger. Embedded images are not recompressed.';
+          return;
+        }
         if(id==='pdf-rotate'){const deg=Number(document.getElementById('x-rotation').value);pdf.getPages().forEach(p=>p.setRotation(degrees((p.getRotation().angle+deg)%360)));}
         if(id==='pdf-sign'){
           const text=document.getElementById('x-signtext').value.trim();if(!text)throw Error('Enter your signature text.');
@@ -80,10 +87,19 @@
       if(id==='pdf-to-jpg'){
         const f=document.getElementById('x-file').files[0];if(!f)throw Error('Choose a PDF file.');
         if(!window.pdfjsLib)await new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';s.onload=ok;s.onerror=no;document.head.appendChild(s);});
+        if(!window.JSZip)await new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';s.onload=ok;s.onerror=no;document.head.appendChild(s);});
         window.pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-        const pdf=await window.pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise,page=await pdf.getPage(1),viewport=page.getViewport({scale:1.5}),canvas=document.createElement('canvas');
-        canvas.width=viewport.width;canvas.height=viewport.height;await page.render({canvasContext:canvas.getContext('2d'),viewport}).promise;
-        const blob=await new Promise(ok=>canvas.toBlob(ok,'image/jpeg',.9));save(blob,'toolora-page-1.jpg');status.textContent='First page converted. Download the JPG.';return;
+        const pdf=await window.pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise,zip=new JSZip();
+        for(let pageNo=1;pageNo<=pdf.numPages;pageNo++){
+          const page=await pdf.getPage(pageNo),viewport=page.getViewport({scale:1.5}),canvas=document.createElement('canvas');
+          canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);
+          await page.render({canvasContext:canvas.getContext('2d'),viewport}).promise;
+          const blob=await new Promise(ok=>canvas.toBlob(ok,'image/jpeg',.9));
+          if(!blob)throw Error('Could not convert page '+pageNo+'.');
+          zip.file('page-'+String(pageNo).padStart(3,'0')+'.jpg',blob);
+        }
+        const archive=await zip.generateAsync({type:'blob'});
+        save(archive,'toolora-pdf-pages.zip');status.textContent=pdf.numPages+' page(s) converted. Download the ZIP archive.';return;
       }
       if(id==='jpg-to-pdf'){
         const files=[...document.getElementById('x-file').files];if(!files.length)throw Error('Choose one or more images.');
@@ -95,7 +111,7 @@
         const f=document.getElementById('x-file').files[0];if(!f)throw Error('Choose an image.');
         const img=new Image(),url=URL.createObjectURL(f);await new Promise((ok,no)=>{img.onload=ok;img.onerror=no;img.src=url;});
         const c=document.createElement('canvas'),ctx=c.getContext('2d');let sx=0,sy=0,sw=img.width,sh=img.height;
-        if(id==='image-crop'){sx=img.width*Number(document.getElementById('x-left').value)/100;sy=img.height*Number(document.getElementById('x-top').value)/100;sw=img.width*Number(document.getElementById('x-width').value)/100;sh=img.height*Number(document.getElementById('x-height').value)/100;if(sx+sw>img.width||sy+sh>img.height)throw Error('Crop area exceeds the image dimensions.');}
+        if(id==='image-crop'){const left=Number(document.getElementById('x-left').value),top=Number(document.getElementById('x-top').value),width=Number(document.getElementById('x-width').value),height=Number(document.getElementById('x-height').value);if(![left,top,width,height].every(Number.isFinite)||left<0||top<0||width<=0||height<=0||left+width>100||top+height>100)throw Error('Crop values must form a valid area within the image.');sx=img.width*left/100;sy=img.height*top/100;sw=img.width*width/100;sh=img.height*height/100;}
         c.width=sw;c.height=sh;ctx.drawImage(img,sx,sy,sw,sh,0,0,sw,sh);
         if(id==='image-gray'){const data=ctx.getImageData(0,0,c.width,c.height);for(let i=0;i<data.data.length;i+=4){const y=.299*data.data[i]+.587*data.data[i+1]+.114*data.data[i+2];data.data[i]=data.data[i+1]=data.data[i+2]=y;}ctx.putImageData(data,0,0);}
         const type=id==='webp-convert'?'image/webp':'image/png',blob=await new Promise(ok=>c.toBlob(ok,type,.9));save(blob,'toolora-image.'+(type==='image/webp'?'webp':'png'));URL.revokeObjectURL(url);status.textContent='Done.';return;
