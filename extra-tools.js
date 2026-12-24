@@ -71,14 +71,14 @@
     try{
       if(id==='url-to-mp3'){
         const raw=document.getElementById('x-audio-url').value.trim();
-        if(!/^https?:\\/\\//i.test(raw))throw Error('Enter a valid direct http(s) audio URL.');
+        if(!/^https?:\/\//i.test(raw))throw Error('Enter a valid direct http(s) audio URL.');
         const u=new URL(raw);if(u.username||u.password)throw Error('URLs containing login credentials are not supported.');
         status.textContent='Downloading audio…';
         const response=await fetch(u.href,{mode:'cors'});if(!response.ok)throw Error('The audio server returned HTTP '+response.status+'.');
         const type=(response.headers.get('content-type')||'').toLowerCase();
         const source=await response.blob();if(source.size>50*1024*1024)throw Error('Maximum audio file size is 50 MB.');
-        if(!type.startsWith('audio/')&&!/\\.(mp3|wav|ogg|oga|m4a|aac|flac)(?:$|[?#])/i.test(u.href))throw Error('The URL does not appear to point to an audio file.');
-        if(type.includes('audio/mpeg')||/\\.mp3(?:$|[?#])/i.test(u.href)){
+        if(!type.startsWith('audio/')&&!/\.(mp3|wav|ogg|oga|m4a|aac|flac)(?:$|[?#])/i.test(u.href))throw Error('The URL does not appear to point to an audio file.');
+        if(type.includes('audio/mpeg')||/\.mp3(?:$|[?#])/i.test(u.href)){
           save(new Blob([source],{type:'audio/mpeg'}),'toolora-audio.mp3');status.textContent='This is already an MP3. Download is ready.';return;
         }
         status.textContent='Converting audio to MP3…';
