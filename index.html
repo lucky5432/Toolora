@@ -12,7 +12,7 @@
 <header class="header"><a class="logo" href="/">Toolora<span>.</span></a><nav><a href="#tools" data-i18n="navTools">Tools</a><a href="#about" data-i18n="navAbout">About</a></nav><select id="language" aria-label="Language"><option value="en">English</option><option value="de">Deutsch</option><option value="fr">Français</option><option value="es">Español</option><option value="it">Italiano</option><option value="pt">Português</option><option value="nl">Nederlands</option><option value="tr">Türkçe</option></select></header>
 <main>
 <section class="hero"><p class="eyebrow" data-i18n="eyebrow">SIMPLE · USEFUL · FREE</p><h1 data-i18n="heroTitle">Small tools.<br><span>Big time-savers.</span></h1><p data-i18n="heroText">Handy online tools for everyday tasks. No account, no installation — just open and use.</p><a class="cta" href="#tools" data-i18n="explore">Explore free tools ↓</a></section>
-<section id="tools" class="section"><div class="section-head"><div><p class="eyebrow" data-i18n="toolbox">YOUR TOOLBOX</p><h2 data-i18n="toolsTitle">Free online tools</h2></div><span data-i18n="toolsCount">6 tools · Always free</span></div>
+<section id="tools" class="section"><div class="section-head"><div><p class="eyebrow" data-i18n="toolbox">YOUR TOOLBOX</p><h2 data-i18n="toolsTitle">Free online tools</h2></div><span data-i18n="toolsCount">12 tools · Always free</span></div>
 <div class="layout"><aside class="tool-menu" aria-label="Tools">
 <button class="tool active" data-tool="counter"><span class="tool-icon">⌗</span><span><b data-i18n="counterName">Text counter</b><small data-i18n="counterDesc">Words and characters</small></span></button>
 <button class="tool" data-tool="case"><span class="tool-icon">Aa</span><span><b data-i18n="caseName">Case converter</b><small data-i18n="caseDesc">Change letter case</small></span></button>
@@ -20,6 +20,12 @@
 <button class="tool" data-tool="url"><span class="tool-icon">↗</span><span><b data-i18n="urlName">URL encoder</b><small data-i18n="urlDesc">Encode or decode text</small></span></button>
 <button class="tool" data-tool="base64"><span class="tool-icon">64</span><span><b data-i18n="base64Name">Base64 converter</b><small data-i18n="base64Desc">Encode or decode Base64</small></span></button>
 <button class="tool" data-tool="uuid"><span class="tool-icon">◇</span><span><b data-i18n="uuidName">UUID generator</b><small data-i18n="uuidDesc">Create unique IDs</small></span></button>
+<button class="tool" data-advanced="pdf-merge"><span class="tool-icon">PDF+</span><span><b>PDF merge</b><small>Combine PDF files</small></span></button>
+<button class="tool" data-advanced="pdf-split"><span class="tool-icon">PDF÷</span><span><b>PDF split</b><small>Extract a page range</small></span></button>
+<button class="tool" data-advanced="image-compress"><span class="tool-icon">▧</span><span><b>Image compressor</b><small>Reduce image file size</small></span></button>
+<button class="tool" data-advanced="image-resize"><span class="tool-icon">↔</span><span><b>Image resizer</b><small>Resize images in pixels</small></span></button>
+<button class="tool" data-advanced="qr"><span class="tool-icon">▦</span><span><b>QR code generator</b><small>Create QR codes</small></span></button>
+<button class="tool" data-advanced="password"><span class="tool-icon">⚿</span><span><b>Password generator</b><small>Generate strong passwords</small></span></button>
 </aside>
 <section class="workspace"><div class="workspace-head"><strong id="tool-title">Text counter</strong><span class="local-label" data-i18n="local">● Runs in your browser</span></div>
 <label id="input-label" for="input" data-i18n="inputLabel">Enter or paste your text</label><textarea id="input" rows="8" placeholder="Start typing or paste text here…"></textarea>
@@ -29,7 +35,7 @@
 <section id="about" class="section about"><p class="eyebrow" data-i18n="why">WHY TOOLORA</p><h2 data-i18n="aboutTitle">Useful tools, without the hassle.</h2><div class="benefits"><article><h3 data-i18n="fastTitle">⚡ Fast and simple</h3><p data-i18n="fastText">Open a tool and get the job done in seconds.</p></article><article><h3 data-i18n="privateTitle">🔐 Privacy-minded</h3><p data-i18n="privateText">Your text is processed locally in your browser.</p></article><article><h3 data-i18n="freeTitle">🌍 Free and multilingual</h3><p data-i18n="freeText">Useful tools with a choice of languages.</p></article></div></section>
 </main>
 <footer><a class="logo" href="/">Toolora<span>.</span></a><p data-i18n="footerText">Free tools for everyday work.</p><div><a href="/privacy.html" data-i18n="privacy">Privacy</a> · <a href="mailto:hello@toolora.pages.dev" data-i18n="contact">Contact</a></div><small>© <span id="year"></span> Toolora</small></footer>
-<script src="/app.js" defer></script><script>
+<script src="/app.js" defer></script><script src="/advanced-tools.js" defer></script><script>
 (function(smmchf){
 var d = document,
     s = d.createElement('script'),
