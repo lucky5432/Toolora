@@ -23,14 +23,14 @@
     ['url-to-mp3','URL to MP3','Convert a direct audio URL to an MP3 file']
   ];
   const translations={
-    en:{count:'30 tools · Always free'},
-    de:{count:'30 Tools · Immer kostenlos'},
-    fr:{count:'30 outils · Toujours gratuits'},
-    es:{count:'30 herramientas · Siempre gratis'},
-    it:{count:'30 strumenti · Sempre gratuiti'},
-    pt:{count:'30 ferramentas · Sempre grátis'},
-    nl:{count:'30 tools · Altijd gratis'},
-    tr:{count:'30 araç · Her zaman ücretsiz'}
+    en:{count:'31 tools · Always free'},
+    de:{count:'31 Tools · Immer kostenlos'},
+    fr:{count:'31 outils · Toujours gratuits'},
+    es:{count:'31 herramientas · Siempre gratis'},
+    it:{count:'31 strumenti · Sempre gratuiti'},
+    pt:{count:'31 ferramentas · Sempre grátis'},
+    nl:{count:'31 tools · Altijd gratis'},
+    tr:{count:'31 araç · Her zaman ücretsiz'}
   };
   const list=document.createElement('div');list.id='toolora-extra-tools';
   list.innerHTML=defs.map(([id,name,desc])=>'<button class="tool" type="button" data-extra="'+id+'"><span class="tool-icon">✦</span><span><b>'+name+'</b><small>'+desc+'</small></span></button>').join('');
