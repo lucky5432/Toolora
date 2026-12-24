@@ -29,7 +29,8 @@
     'js-format':'<path d="M8 5H5v14h3m8-14h3v14h-3M10 9l2 3-2 3m4-6v6"/>',
     'xml-format':'<path d="m8 8-4 4 4 4m8-8 4 4-4 4m-3-9-2 10"/>',
     'percent-calc':'<path d="m6 18 12-12"/><circle cx="7.5" cy="7.5" r="2.5"/><circle cx="16.5" cy="16.5" r="2.5"/>',
-    'unit-convert':'<path d="M4 8h15m-4-4 4 4-4 4M20 16H5m4-4-4 4 4 4"/>'
+    'unit-convert':'<path d="M4 8h15m-4-4 4 4-4 4M20 16H5m4-4-4 4 4 4"/>',
+    'url-to-mp3':'<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>'
   };
   document.querySelectorAll('.tool').forEach(button => {
     const id=button.dataset.tool||button.dataset.advanced||button.dataset.extra;
