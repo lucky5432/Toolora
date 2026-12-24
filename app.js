@@ -1,6 +1,6 @@
 const $=s=>document.querySelector(s);const input=$('#input'),message=$('#message');let current='counter',result='';
 const modeWrap=document.createElement('div');modeWrap.id='tool-mode-controls';modeWrap.style.cssText='display:none;gap:10px;margin:0 0 12px;flex-wrap:wrap';
-const modeSelect=document.createElement('select');modeSelect.id='tool-mode';modeSelect.setAttribute('aria-label','Conversion mode');modeSelect.style.cssText='padding:10px;border:1px solid var(--line);border-radius:9px;font:inherit;background:white';
+const modeSelect=document.createElement('select');modeSelect.id='tool-mode';modeSelect.setAttribute('aria-label','Conversion mode');modeSelect.style.cssText='padding:10px 14px;min-height:48px;min-width:190px;border:1px solid rgba(135,171,235,.38);border-radius:12px;font:inherit;font-weight:600;background:#101f45;color:#f5f7ff;color-scheme:dark';
 modeWrap.appendChild(modeSelect);$('#input-label').before(modeWrap);
 function setModes(tool){modeWrap.style.display=['url','base64','case'].includes(tool)?'flex':'none';const opts=tool==='url'?[['encode','Encode URL'],['decode','Decode URL']]:tool==='base64'?[['encode','Encode Base64'],['decode','Decode Base64']]:[['upper','UPPERCASE'],['lower','lowercase'],['title','Title Case'],['sentence','Sentence case']];modeSelect.innerHTML=opts.map(([v,t])=>'<option value="'+v+'">'+t+'</option>').join('');}
 const names={counter:'Text counter',case:'Case converter',json:'JSON formatter',url:'URL encoder',base64:'Base64 converter',uuid:'UUID generator'};
