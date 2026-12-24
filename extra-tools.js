@@ -42,8 +42,8 @@
   updateCount();document.querySelector('#language')?.addEventListener('change',()=>setTimeout(updateCount,0));
   const panel=document.createElement('div');panel.id='extra-tool-panel';panel.hidden=true;
   workspace.appendChild(panel);
-  const old=['#input-label','#input','#stats','.actions','.privacy','#advanced-tool-panel'];
-  const showBase=show=>old.forEach(s=>{const e=workspace.querySelector(s);if(e){e.hidden=!show;e.style.display=show?'':'none';}});
+  const old=['#input-label','#input','#stats','.actions','.privacy','#message','#tool-mode-controls','#advanced-tool-panel'];
+  const showBase=show=>old.forEach(s=>{const e=workspace.querySelector(s);if(e){e.hidden=!show;e.style.setProperty('display',show?'':'none','important');}});
   function open(id){
     const d=defs.find(x=>x[0]===id);if(!d)return;
     const advanced=document.getElementById('advanced-tool-panel');if(advanced)advanced.hidden=true;

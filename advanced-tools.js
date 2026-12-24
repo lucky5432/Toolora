@@ -6,8 +6,8 @@
   panel.id = 'advanced-tool-panel';
   panel.hidden = true;
   $('.workspace-head').insertAdjacentElement('afterend', panel);
-  const base = ['#input-label','#input','#stats','.actions','.privacy'];
-  const setBaseVisible = visible => base.forEach(sel => { const el=$(sel); if(el){el.hidden=!visible;el.style.setProperty('display',visible?'':'none','important');} });
+  const base = ['#input-label','#input','#stats','.actions','.privacy','#message','#tool-mode-controls'];
+  const setBaseVisible = visible => { base.forEach(sel => { const el=$(sel); if(el){el.hidden=!visible;el.style.setProperty('display',visible?'':'none','important');} }); const head=$('.workspace-head'); if(head){const title=$('#tool-title'); if(title)title.textContent=visible?(window.TooloraI18n?.t('counter')||'Text counter'):(title.textContent);} };
   const loadScript = (src, test) => new Promise((resolve,reject) => {
     if(test()) return resolve();
     const s=document.createElement('script');s.src=src;s.async=true;
@@ -25,7 +25,7 @@
     active=id;const extra=document.getElementById('extra-tool-panel');if(extra)extra.hidden=true;setBaseVisible(false);panel.hidden=false;
     document.querySelectorAll('.tool').forEach(b=>b.classList.toggle('active',b.dataset.advanced===id));
     const titles={'pdf-merge':'PDF merge','pdf-split':'PDF split','image-compress':'Image compressor','image-resize':'Image resizer','qr':'QR code generator','password':'Password generator'};
-    $('#tool-title').textContent=titles[id];
+    const titleKeys={'pdf-merge':'pdfMerge','pdf-split':'pdfSplit','image-compress':'compress','image-resize':'resize','qr':'qr','password':'password'};$('#tool-title').textContent=window.TooloraI18n?.t(titleKeys[id])||titles[id];
     if(id==='pdf-merge')shell('Merge PDF files','Select two or more PDF files. They are combined locally in your browser.',fileField('files','PDF files',true,'.pdf'));
     if(id==='pdf-split')shell('Split PDF','Extract a range of pages into a new PDF. Page numbers start at 1.',fileField('file','PDF file',false,'.pdf')+'<label>First page<input id="first" type="number" min="1" value="1"></label><label>Last page<input id="last" type="number" min="1" value="1"></label>');
     if(id==='image-compress')shell('Compress an image','Choose an image and output quality. Processing stays on your device.',fileField('file','Image file',false,'image/*')+'<label>Quality <output id="quality-value">75%</output><input id="quality" type="range" min="10" max="95" value="75"></label><label>Output format<select id="format"><option value="image/webp">WebP (small file)</option><option value="image/jpeg">JPEG</option><option value="image/png">PNG (lossless)</option></select></label>');
