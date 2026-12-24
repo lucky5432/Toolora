@@ -79,3 +79,6 @@ main a:not(.cta):not(.primary){color:#72ddff}
 input,select,textarea{color:#f5f7ff;background-color:#07132e}
 input::placeholder,textarea::placeholder{color:#aab6d2;opacity:1}
 :focus-visible{outline:3px solid #65dcff;outline-offset:2px}
+
+/* Toolora privacy controls */
+#toolora-privacy-settings{background:none;border:0;color:#72ddff;text-decoration:underline;cursor:pointer;font:inherit;padding:0}
