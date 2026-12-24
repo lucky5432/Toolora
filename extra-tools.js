@@ -76,7 +76,14 @@
         }
         save(new Blob([await pdf.save({useObjectStreams:true})],{type:'application/pdf'}),'toolora-'+id+'.pdf');status.textContent='Done. Download your PDF.';return;
       }
-      if(id==='pdf-to-jpg')throw Error('PDF-to-image conversion is not yet supported in this release.');
+      if(id==='pdf-to-jpg'){
+        const f=document.getElementById('x-file').files[0];if(!f)throw Error('Choose a PDF file.');
+        if(!window.pdfjsLib)await new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';s.onload=ok;s.onerror=no;document.head.appendChild(s);});
+        window.pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        const pdf=await window.pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise,page=await pdf.getPage(1),viewport=page.getViewport({scale:1.5}),canvas=document.createElement('canvas');
+        canvas.width=viewport.width;canvas.height=viewport.height;await page.render({canvasContext:canvas.getContext('2d'),viewport}).promise;
+        const blob=await new Promise(ok=>canvas.toBlob(ok,'image/jpeg',.9));save(blob,'toolora-page-1.jpg');status.textContent='First page converted. Download the JPG.';return;
+      }
       if(id==='jpg-to-pdf'){
         const files=[...document.getElementById('x-file').files];if(!files.length)throw Error('Choose one or more images.');
         const {PDFDocument}=await lib(),pdf=await PDFDocument.create();
