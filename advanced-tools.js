@@ -32,6 +32,39 @@
     if(id==='image-resize')shell('Resize an image','Set the new dimensions in pixels. The aspect ratio can be preserved.',fileField('file','Image file',false,'image/*')+'<label>Width (px)<input id="width" type="number" min="1" max="12000" value="800"></label><label>Height (px)<input id="height" type="number" min="1" max="12000" value="600"></label><label><input id="keep" type="checkbox" checked> Keep aspect ratio</label>');
     if(id==='qr')shell('Create a QR code','Generate a QR code from a URL or any short text. Save it as a PNG.','<label>Text or URL<textarea id="qr-text" rows="3" placeholder="https://example.com"></textarea></label><label>Size<select id="qr-size"><option value="192">192 × 192</option><option value="256" selected>256 × 256</option><option value="512">512 × 512</option></select></label>');
     if(id==='password')shell('Strong password generator','Choose your options and generate a password. It is created locally on your device.','<label>Length<input id="length" type="number" min="8" max="128" value="20"></label><div class="password-options"><label><input id="upper" type="checkbox" checked> Uppercase letters</label><label><input id="lower" type="checkbox" checked> Lowercase letters</label><label><input id="numbers" type="checkbox" checked> Numbers</label><label><input id="symbols" type="checkbox" checked> Symbols</label></div><label>Generated password<input id="password-result" type="text" readonly autocomplete="off" spellcheck="false" placeholder="Your password will appear here"></label>','Generate password');
+    const tr=window.TooloraI18n?.t;
+    if(tr){
+      const map={
+        'pdf-merge':['mergeTitle','mergeDesc',['pdfFiles']],
+        'pdf-split':['splitTitle','splitDesc',['pdfFiles','first','last']],
+        'image-compress':['compressTitle','compressText',['imageFile','quality','format']],
+        'image-resize':['resizeTitle','resizeText',['imageFile','width','height','keep']],
+        'qr':['qrTitle','qrText',['textUrl','size']],
+        'password':['passwordTitle','passwordText',['length','upper','lower','numbers','symbols','generated']]
+      }[id];
+      if(map){
+        $('#tool-title').textContent=tr(({ 'pdf-merge':'pdfMerge','pdf-split':'pdfSplit','image-compress':'compress','image-resize':'resize','qr':'qr','password':'password' })[id]);
+        $('.advanced-intro h3',panel).textContent=tr(map[0]);
+        $('.advanced-intro p',panel).textContent=tr(map[1]);
+        const labels=$('.advanced-fields label',panel);
+        labels.forEach((label,i)=>{
+          const key=map[2][i];if(!key)return;
+          const input=label.querySelector('input,textarea,select');
+          if(input){
+            const textNode=Array.from(label.childNodes).find(n=>n.nodeType===3);
+            if(textNode)textNode.textContent=tr(key)+' ';
+            else if(label.firstChild&&label.firstChild.nodeType===3)label.firstChild.textContent=tr(key)+' ';
+          }else label.firstChild.textContent=tr(key);
+        });
+        const run=$('#advanced-run',panel);if(run)run.textContent=tr(id==='password'?'generate':'run');
+        if(id==='password'){
+          const buttons=$('.advanced-actions button',panel);
+          if(buttons[1])buttons[1].textContent=tr('copy');
+          if(buttons[2])buttons[2].textContent=tr('clear');
+          const out=$('#password-result',panel);if(out)out.placeholder=tr('placeholder');
+        }
+      }
+    }
     if(id==='image-compress')$('#quality',panel).addEventListener('input',e=>$('#quality-value',panel).textContent=e.target.value+'%');
     $('#advanced-run',panel).addEventListener('click',run);
     if(id==='password'){
