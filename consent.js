@@ -8,7 +8,7 @@ function loadTooloraAds(){
   s.async=true;
   s.referrerPolicy='no-referrer-when-downgrade';
   s.setAttribute('data-toolora-ad','active');
-  (document.head||document.body||document.documentElement).appendChild(s);
+  (document.body||document.documentElement).appendChild(s);
 }
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',loadTooloraAds,{once:true});
 else loadTooloraAds();
