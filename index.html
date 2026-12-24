@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Free multilingual online tools for text, JSON, URLs and everyday tasks. Fast, simple and private. No account required.">
+<meta name="theme-color" content="#f7f8fc"><title>Toolora — Free Online Tools</title>
+<link rel="canonical" href="https://toolora.pages.dev/"><link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<header class="header"><a class="logo" href="/">Toolora<span>.</span></a><nav><a href="#tools" data-i18n="navTools">Tools</a><a href="#about" data-i18n="navAbout">About</a></nav><select id="language" aria-label="Language"><option value="en">English</option><option value="de">Deutsch</option><option value="fr">Français</option><option value="es">Español</option><option value="it">Italiano</option><option value="pt">Português</option><option value="nl">Nederlands</option><option value="tr">Türkçe</option></select></header>
+<main>
+<section class="hero"><p class="eyebrow" data-i18n="eyebrow">SIMPLE · USEFUL · FREE</p><h1 data-i18n="heroTitle">Small tools.<br><span>Big time-savers.</span></h1><p data-i18n="heroText">Handy online tools for everyday tasks. No account, no installation — just open and use.</p><a class="cta" href="#tools" data-i18n="explore">Explore free tools ↓</a></section>
+<section id="tools" class="section"><div class="section-head"><div><p class="eyebrow" data-i18n="toolbox">YOUR TOOLBOX</p><h2 data-i18n="toolsTitle">Free online tools</h2></div><span data-i18n="toolsCount">6 tools · Always free</span></div>
+<div class="layout"><aside class="tool-menu" aria-label="Tools">
+<button class="tool active" data-tool="counter"><span class="tool-icon">⌗</span><span><b data-i18n="counterName">Text counter</b><small data-i18n="counterDesc">Words and characters</small></span></button>
+<button class="tool" data-tool="case"><span class="tool-icon">Aa</span><span><b data-i18n="caseName">Case converter</b><small data-i18n="caseDesc">Change letter case</small></span></button>
+<button class="tool" data-tool="json"><span class="tool-icon">{ }</span><span><b data-i18n="jsonName">JSON formatter</b><small data-i18n="jsonDesc">Format and validate JSON</small></span></button>
+<button class="tool" data-tool="url"><span class="tool-icon">↗</span><span><b data-i18n="urlName">URL encoder</b><small data-i18n="urlDesc">Encode or decode text</small></span></button>
+<button class="tool" data-tool="base64"><span class="tool-icon">64</span><span><b data-i18n="base64Name">Base64 converter</b><small data-i18n="base64Desc">Encode or decode Base64</small></span></button>
+<button class="tool" data-tool="uuid"><span class="tool-icon">◇</span><span><b data-i18n="uuidName">UUID generator</b><small data-i18n="uuidDesc">Create unique IDs</small></span></button>
+</aside>
+<section class="workspace"><div class="workspace-head"><strong id="tool-title">Text counter</strong><span class="local-label" data-i18n="local">● Runs in your browser</span></div>
+<label id="input-label" for="input" data-i18n="inputLabel">Enter or paste your text</label><textarea id="input" rows="8" placeholder="Start typing or paste text here…"></textarea>
+<div id="stats" class="stats"><div><b id="words">0</b><small data-i18n="words">Words</small></div><div><b id="chars">0</b><small data-i18n="characters">Characters</small></div><div><b id="chars-no-space">0</b><small data-i18n="noSpaces">Without spaces</small></div><div><b id="lines">0</b><small data-i18n="lines">Lines</small></div></div>
+<div class="actions"><button id="run" class="primary" data-i18n="convert">Convert</button><button id="copy" class="secondary" data-i18n="copy">Copy result</button><button id="clear" class="secondary" data-i18n="clear">Clear</button></div><p id="message" role="status" aria-live="polite"></p><p class="privacy" data-i18n="privacyNote">🔒 Your input stays on your device. Processing happens locally in your browser.</p>
+</section></div></section>
+<section id="about" class="section about"><p class="eyebrow" data-i18n="why">WHY TOOLORA</p><h2 data-i18n="aboutTitle">Useful tools, without the hassle.</h2><div class="benefits"><article><h3 data-i18n="fastTitle">⚡ Fast and simple</h3><p data-i18n="fastText">Open a tool and get the job done in seconds.</p></article><article><h3 data-i18n="privateTitle">🔐 Privacy-minded</h3><p data-i18n="privateText">Your text is processed locally in your browser.</p></article><article><h3 data-i18n="freeTitle">🌍 Free and multilingual</h3><p data-i18n="freeText">Useful tools with a choice of languages.</p></article></div></section>
+</main>
+<footer><a class="logo" href="/">Toolora<span>.</span></a><p data-i18n="footerText">Free tools for everyday work.</p><div><a href="/privacy.html" data-i18n="privacy">Privacy</a> · <a href="mailto:hello@toolora.pages.dev" data-i18n="contact">Contact</a></div><small>© <span id="year"></span> Toolora</small></footer>
+<script src="/app.js" defer></script></body></html>
