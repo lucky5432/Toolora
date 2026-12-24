@@ -31,10 +31,18 @@
     if(id==='image-compress')shell('Compress an image','Choose an image and output quality. Processing stays on your device.',fileField('file','Image file',false,'image/*')+'<label>Quality <output id="quality-value">75%</output><input id="quality" type="range" min="10" max="95" value="75"></label><label>Output format<select id="format"><option value="image/webp">WebP (small file)</option><option value="image/jpeg">JPEG</option><option value="image/png">PNG (lossless)</option></select></label>');
     if(id==='image-resize')shell('Resize an image','Set the new dimensions in pixels. The aspect ratio can be preserved.',fileField('file','Image file',false,'image/*')+'<label>Width (px)<input id="width" type="number" min="1" max="12000" value="800"></label><label>Height (px)<input id="height" type="number" min="1" max="12000" value="600"></label><label><input id="keep" type="checkbox" checked> Keep aspect ratio</label>');
     if(id==='qr')shell('Create a QR code','Generate a QR code from a URL or any short text. Save it as a PNG.','<label>Text or URL<textarea id="qr-text" rows="3" placeholder="https://example.com"></textarea></label><label>Size<select id="qr-size"><option value="192">192 × 192</option><option value="256" selected>256 × 256</option><option value="512">512 × 512</option></select></label>');
-    if(id==='password')shell('Strong password generator','Create random passwords locally using your device’s cryptographic random generator.','<label>Length<input id="length" type="number" min="8" max="128" value="20"></label><label><input id="upper" type="checkbox" checked> Uppercase letters</label><label><input id="lower" type="checkbox" checked> Lowercase letters</label><label><input id="numbers" type="checkbox" checked> Numbers</label><label><input id="symbols" type="checkbox" checked> Symbols</label><label>Generated password<textarea id="password-result" rows="2" readonly></textarea></label>','Generate password');
+    if(id==='password')shell('Strong password generator','Choose your options and generate a password. It is created locally on your device.','<label>Length<input id="length" type="number" min="8" max="128" value="20"></label><div class="password-options"><label><input id="upper" type="checkbox" checked> Uppercase letters</label><label><input id="lower" type="checkbox" checked> Lowercase letters</label><label><input id="numbers" type="checkbox" checked> Numbers</label><label><input id="symbols" type="checkbox" checked> Symbols</label></div><label>Generated password<textarea id="password-result" rows="2" readonly placeholder="Your password will appear here"></textarea></label>','Generate password');
     if(id==='image-compress')$('#quality',panel).addEventListener('input',e=>$('#quality-value',panel).textContent=e.target.value+'%');
     $('#advanced-run',panel).addEventListener('click',run);
-    $('#advanced-download',panel).hidden=true;$('#advanced-preview',panel).innerHTML='';
+    if(id==='password'){
+      const copy=document.createElement('button');copy.type='button';copy.className='secondary';copy.textContent='Copy password';
+      copy.addEventListener('click',async()=>{const value=$('#password-result',panel).value;if(!value){status('Generate a password first.');return;}try{await navigator.clipboard.writeText(value);status('Password copied to clipboard.');}catch(e){status('Copy is unavailable in this browser.');}});
+      const clear=document.createElement('button');clear.type='button';clear.className='secondary';clear.textContent='Clear';
+      clear.addEventListener('click',()=>{$('#password-result',panel).value='';status('Password cleared.');});
+      $('.advanced-actions',panel).append(copy,clear);
+      $('#advanced-download',panel).hidden=true;
+    }else $('#advanced-download',panel).hidden=true;
+    $('#advanced-preview',panel).innerHTML='';
   }
   async function run(){
     const btn=$('#advanced-run',panel);btn.disabled=true;status('Processing…');
@@ -81,8 +89,7 @@
         const all=sets.join(''),bytes=new Uint32Array(len);crypto.getRandomValues(bytes);const chars=Array.from(bytes,x=>all[x%all.length]);
         sets.forEach((s,i)=>chars[i]=s[crypto.getRandomValues(new Uint32Array(1))[0]%s.length]);
         for(let i=chars.length-1;i>0;i--){const j=crypto.getRandomValues(new Uint32Array(1))[0]%(i+1);[chars[i],chars[j]]=[chars[j],chars[i]];}
-        $('#password-result',panel).value=chars.join('');status('Password generated. It has not been sent to a server.');
-        const b=document.createElement('button');b.className='secondary';b.textContent='Copy password';b.onclick=async()=>{await navigator.clipboard.writeText($('#password-result',panel).value);status('Password copied.');};$('#advanced-preview',panel).appendChild(b);return;
+        $('#password-result',panel).value=chars.join('');$('#advanced-download',panel).hidden=true;status('Password generated locally.');return;
       }
       status('Done. Your file is ready to download.');
     }catch(e){status(e.message||'Something went wrong.');}
@@ -90,6 +97,6 @@
   }
   document.addEventListener('click',e=>{const b=e.target.closest('[data-advanced]');if(b){e.preventDefault();e.stopImmediatePropagation();open(b.dataset.advanced);return;}const normal=e.target.closest('.tool[data-tool]');if(normal){panel.hidden=true;setBaseVisible(true);document.querySelectorAll('.tool').forEach(x=>x.classList.toggle('active',x===normal));}},true);
   const style=document.createElement('style');
-  style.textContent='#advanced-tool-panel{padding-top:18px}#advanced-tool-panel[hidden]{display:none}.advanced-intro h3{font:700 22px Manrope,sans-serif;margin:0 0 5px}.advanced-intro p{color:var(--muted);font-size:13px;margin:0 0 18px}.advanced-fields{display:grid;gap:14px}.advanced-fields label{display:grid;gap:7px}.advanced-fields input:not([type=checkbox]):not([type=range]),.advanced-fields select,.advanced-fields textarea{width:100%;padding:11px;border:1px solid var(--line);border-radius:9px;font:inherit}.advanced-fields input[type=file]{font-size:13px}.advanced-fields input[type=checkbox]{width:auto;margin-right:8px}.advanced-fields input[type=range]{width:100%}.advanced-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:18px}.advanced-actions a{display:inline-block;text-decoration:none}.advanced-actions button:disabled{opacity:.6}#advanced-status{min-height:22px;color:#21845b;font-size:13px;margin:12px 0}#advanced-preview canvas{max-width:100%;height:auto;margin:12px 0}';
+  style.textContent='[hidden]{display:none!important}#advanced-tool-panel{padding-top:18px}#advanced-tool-panel[hidden]{display:none}.advanced-intro h3{font:700 22px Manrope,sans-serif;margin:0 0 5px}.advanced-intro p{color:var(--muted);font-size:13px;margin:0 0 18px}.advanced-fields{display:grid;gap:14px}.advanced-fields label{display:grid;gap:7px}.advanced-fields input:not([type=checkbox]):not([type=range]),.advanced-fields select,.advanced-fields textarea{width:100%;padding:11px;border:1px solid var(--line);border-radius:9px;font:inherit}.advanced-fields input[type=file]{font-size:13px}.advanced-fields input[type=checkbox]{width:auto;margin-right:8px}.password-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.password-options label{display:flex;align-items:center;gap:5px}.advanced-fields input[type=range]{width:100%}.advanced-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:18px}.advanced-actions a{display:inline-block;text-decoration:none}.advanced-actions button:disabled{opacity:.6}#advanced-status{min-height:22px;color:#21845b;font-size:13px;margin:12px 0}#advanced-preview canvas{max-width:100%;height:auto;margin:12px 0}';
   document.head.appendChild(style);
 })();
