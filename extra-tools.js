@@ -124,8 +124,8 @@
       if(id==='css-minify')result=v.replace(/\/\*[\s\S]*?\*\//g,'').replace(/\s+/g,' ').replace(/\s*([{}:;,])\s*/g,'$1').trim();
       if(id==='js-format')result=v.replace(/;\s*/g,';\n').replace(/\{\s*/g,'{\n  ').replace(/\s*\}/g,'\n}').trim();
       if(id==='text-compare'){const a=document.getElementById('x-a').value,b=document.getElementById('x-b').value;result=a===b?'The texts are identical.':'The texts are different.';}
-      if(id==='percent-calc')result=(Number(document.getElementById('x-a').value)/100*Number(document.getElementById('x-b').value)).toString();
-      if(id==='unit-convert'){const n=Number(document.getElementById('x-a').value),u=document.getElementById('x-unit').value,fn={'km-mi':x=>x*.621371,'mi-km':x=>x/0.621371,'kg-lb':x=>x*2.20462,'lb-kg':x=>x/2.20462,'c-f':x=>x*9/5+32,'f-c':x=>(x-32)*5/9}[u];result=String(fn(n));}
+      if(id==='percent-calc'){const p=Number(document.getElementById('x-a').value),n=Number(document.getElementById('x-b').value);if(!Number.isFinite(p)||!Number.isFinite(n))throw Error('Enter valid numbers.');result=String(p/100*n);}
+      if(id==='unit-convert'){const n=Number(document.getElementById('x-a').value);if(!Number.isFinite(n))throw Error('Enter a valid number.');const u=document.getElementById('x-unit').value,fn={'km-mi':x=>x*.621371,'mi-km':x=>x/0.621371,'kg-lb':x=>x*2.20462,'lb-kg':x=>x/2.20462,'c-f':x=>x*9/5+32,'f-c':x=>(x-32)*5/9}[u];result=String(Number(fn(n).toFixed(6)));}
       out.textContent=result;status.textContent='Done.';
       if(['remove-spaces','sort-lines','html-format','css-minify','js-format','xml-format'].includes(id))save(new Blob([result],{type:'text/plain;charset=utf-8'}),'toolora-result.txt');
     }catch(e){status.textContent=e.message||'Something went wrong.';}
