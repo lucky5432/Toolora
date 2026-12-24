@@ -33,7 +33,8 @@
     tr:{count:'31 araç · Her zaman ücretsiz'}
   };
   const list=document.createElement('div');list.id='toolora-extra-tools';
-  const translate=window.tooloraTranslate||((s)=>s);\n  list.innerHTML=defs.map(([id,name,desc])=>'<button class="tool" type="button" data-extra="'+id+'"><span class="tool-icon">✦</span><span><b>'+esc(translate(name))+'</b><small>'+esc(translate(desc+'.'))+'</small></span></button>').join('');
+  const translate=window.tooloraTranslate||((s)=>s);
+  list.innerHTML=defs.map(([id,name,desc])=>'<button class="tool" type="button" data-extra="'+id+'"><span class="tool-icon">✦</span><span><b>'+esc(translate(name))+'</b><small>'+esc(translate(desc+'.'))+'</small></span></button>').join('');
   menu.appendChild(list);
   const count=document.querySelector('[data-i18n="toolsCount"]');
   function updateCount(){if(count)count.textContent=(translations[document.documentElement.lang]||translations.en).count;}
