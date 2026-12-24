@@ -4,6 +4,7 @@
  const langs=['de','fr','es','it','pt','nl','tr'];
  const lang=()=>document.documentElement.lang||'en';
  const lookup=(s)=>{for(const [en,arr] of Object.entries(dict)){if(en===s)return lang()==='en'?en:(arr[langs.indexOf(lang())]||en);const at=arr.indexOf(s);if(at>=0)return lang()==='en'?en:(arr[langs.indexOf(lang())]||en);}return s;};
+ window.tooloraTranslate=lookup;
  const roots=()=>[document.querySelector('.tool-menu'),document.querySelector('.workspace')].filter(Boolean);
  function walk(root){const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);const nodes=[];while(w.nextNode())nodes.push(w.currentNode);for(const n of nodes){const raw=n.nodeValue,trim=raw.trim();if(!trim)continue;const val=lookup(trim);if(val!==trim)n.nodeValue=raw.replace(trim,val);}
  root.querySelectorAll('[placeholder],[title],option').forEach(el=>{for(const a of ['placeholder','title'])if(el.hasAttribute(a)){const v=el.getAttribute(a),t=lookup(v);if(t!==v)el.setAttribute(a,t);}});
