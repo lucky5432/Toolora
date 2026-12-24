@@ -22,7 +22,7 @@
   const fileField = (id,label,multiple=false,accept='') => '<label>'+label+'<input id="'+id+'" type="file" '+(multiple?'multiple':'')+' '+(accept?'accept="'+accept+'"':'')+'></label>';
   let active='';
   function open(id){
-    active=id;const extra=document.getElementById('extra-tool-panel');if(extra)extra.hidden=true;setBaseVisible(false);panel.hidden=false;
+    active=id;window.TooloraUI?.activate('advanced-tool-panel');setBaseVisible(false);panel.hidden=false;
     document.querySelectorAll('.tool').forEach(b=>b.classList.toggle('active',b.dataset.advanced===id));
     const titles={'pdf-merge':'PDF merge','pdf-split':'PDF split','image-compress':'Image compressor','image-resize':'Image resizer','qr':'QR code generator','password':'Password generator'};
     const titleKeys={'pdf-merge':'pdfMerge','pdf-split':'pdfSplit','image-compress':'compress','image-resize':'resize','qr':'qr','password':'password'};$('#tool-title').textContent=window.TooloraI18n?.t(titleKeys[id])||titles[id];

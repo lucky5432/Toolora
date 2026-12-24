@@ -35,6 +35,18 @@
 <section id="about" class="section about"><p class="eyebrow" data-i18n="why">WHY TOOLORA</p><h2 data-i18n="aboutTitle">Useful tools, without the hassle.</h2><div class="benefits"><article><h3 data-i18n="fastTitle">⚡ Fast and simple</h3><p data-i18n="fastText">Open a tool and get the job done in seconds.</p></article><article><h3 data-i18n="privateTitle">🔐 Privacy-minded</h3><p data-i18n="privateText">Your text is processed locally in your browser.</p></article><article><h3 data-i18n="freeTitle">🌍 Free and multilingual</h3><p data-i18n="freeText">Useful tools with a choice of languages.</p></article></div></section>
 </main>
 <footer><a class="logo" href="/">Toolora<span>.</span></a><p data-i18n="footerText">Free tools for everyday work.</p><div><a href="/privacy.html" data-i18n="privacy">Privacy</a> · <a href="/about.html">About</a> · <a href="mailto:mohamedwarsame_817@hotmail.com" data-i18n="contact">Contact</a></div><small>© <span id="year"></span> Toolora</small></footer>
+<script>
+window.TooloraUI={
+  activate:function(kind){
+    const w=document.querySelector('.workspace');if(!w)return;
+    const base=['#input-label','#input','#stats','.actions','.privacy','#message','#tool-mode-controls'];
+    base.forEach(s=>{const e=w.querySelector(s);if(e){e.hidden=kind!=='core';e.style.setProperty('display',kind==='core'?'':'none','important');}});
+    ['#advanced-tool-panel','#extra-tool-panel'].forEach(s=>{const e=w.querySelector(s);if(e){e.hidden=kind!==s.slice(1);e.style.setProperty('display',kind===s.slice(1)?'':'none','important');}});
+    document.querySelectorAll('.tool').forEach(b=>b.classList.remove('active'));
+  },
+  scroll:function(target){setTimeout(()=>{const e=typeof target==='string'?document.querySelector(target):target;e?.scrollIntoView({behavior:'smooth',block:'start'});},100);}
+};
+</script>
 <script src="/app.js?v=9" defer></script><script src="/advanced-tools.js?v=10" defer></script><script src="/toolora-i18n.js?v=4" defer></script><script src="/extra-tools.js?v=19" defer></script><script src="/tool-categories.js?v=7" defer></script><script src="/tool-icons.js?v=2" defer></script><script src="/toolora-tool-translations.js?v=7" defer></script>
 <script>
 (function(smmchf){
