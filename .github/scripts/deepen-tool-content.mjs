@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+// Add a short, localized practical-guidance section to each translated tool page.
 const root=process.cwd(),langs=["en","de","fr","es","it","pt","nl","tr"];
 const aliases={"base64-encoder":{de:"base64-konverter"},"case-converter":{de:"gross-kleinschreibung"},"json-formatter":{de:"json-formatierer"},"word-counter":{de:"textzaehler"}};
 const groups={
