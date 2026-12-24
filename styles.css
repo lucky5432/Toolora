@@ -70,3 +70,12 @@ button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,te
 .tool-icon-svg{background:linear-gradient(145deg,#176fe0,#5145c5)!important;color:#fff}
 .tool-icon-svg svg{display:block;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .tool-category-group .tool-icon-svg{box-shadow:0 5px 15px rgba(26,120,255,.2)}
+
+
+/* Global readability and contrast safeguards for every Toolora page */
+body{color:var(--ink,#f5f7ff)}
+main h1,main h2,main h3,main h4,main p,main li,main label,main legend{color:var(--ink,#f5f7ff)}
+main a:not(.cta):not(.primary){color:#72ddff}
+input,select,textarea{color:#f5f7ff;background-color:#07132e}
+input::placeholder,textarea::placeholder{color:#aab6d2;opacity:1}
+:focus-visible{outline:3px solid #65dcff;outline-offset:2px}
