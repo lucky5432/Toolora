@@ -46,6 +46,7 @@
   const showBase=show=>old.forEach(s=>{const e=workspace.querySelector(s);if(e){e.hidden=!show;e.style.display=show?'':'none';}});
   function open(id){
     const d=defs.find(x=>x[0]===id);if(!d)return;
+    const advanced=document.getElementById('advanced-tool-panel');if(advanced)advanced.hidden=true;
     showBase(false);panel.hidden=false;
     document.querySelectorAll('.tool').forEach(b=>b.classList.toggle('active',b.dataset.extra===id));
     const translate=window.tooloraTranslate||((s)=>s);document.getElementById('tool-title').textContent=translate(d[1]);
