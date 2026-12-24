@@ -100,7 +100,7 @@
       }
       if(['pdf-rotate','pdf-compress','pdf-sign'].includes(id)){
         const f=document.getElementById('x-file').files[0];if(!f)throw Error('Choose a PDF file.');
-        const {PDFDocument,degrees}=await lib(),pdf=await PDFDocument.load(await f.arrayBuffer(),{updateMetadata:false});
+        if(f.size>100*1024*1024)throw Error('Maximum PDF size is 100 MB.');const {PDFDocument,degrees}=await lib(),pdf=await PDFDocument.load(await f.arrayBuffer(),{updateMetadata:false});
         if(id==='pdf-compress'){
           const bytes=await pdf.save({useObjectStreams:true}),blob=new Blob([bytes],{type:'application/pdf'});
           save(blob,'toolora-optimized.pdf');
@@ -134,29 +134,29 @@
       }
       if(id==='jpg-to-pdf'){
         const files=[...document.getElementById('x-file').files];if(!files.length)throw Error('Choose one or more images.');
-        const {PDFDocument}=await lib(),pdf=await PDFDocument.create();
+        if(files.some(f=>f.size>40*1024*1024))throw Error('Each image must be 40 MB or smaller.');const {PDFDocument}=await lib(),pdf=await PDFDocument.create();
         for(const f of files){const bytes=await f.arrayBuffer();let img;if(f.type==='image/png')img=await pdf.embedPng(bytes);else if(['image/jpeg','image/jpg'].includes(f.type))img=await pdf.embedJpg(bytes);else throw Error('Use JPG or PNG images.');const page=pdf.addPage([img.width,img.height]);page.drawImage(img,{x:0,y:0,width:img.width,height:img.height});}
         save(new Blob([await pdf.save()],{type:'application/pdf'}),'toolora-images.pdf');status.textContent='Done.';return;
       }
       if(['webp-convert','image-gray','image-crop'].includes(id)){
         const f=document.getElementById('x-file').files[0];if(!f)throw Error('Choose an image.');
-        const img=new Image(),url=URL.createObjectURL(f);await new Promise((ok,no)=>{img.onload=ok;img.onerror=no;img.src=url;});
+        const img=new Image(),url=URL.createObjectURL(f);try{await new Promise((ok,no)=>{img.onload=ok;img.onerror=()=>no(new Error('Could not read this image file.'));img.src=url;});}catch(err){URL.revokeObjectURL(url);throw err;}
         const c=document.createElement('canvas'),ctx=c.getContext('2d');let sx=0,sy=0,sw=img.width,sh=img.height;
         if(id==='image-crop'){const left=Number(document.getElementById('x-left').value),top=Number(document.getElementById('x-top').value),width=Number(document.getElementById('x-width').value),height=Number(document.getElementById('x-height').value);if(![left,top,width,height].every(Number.isFinite)||left<0||top<0||width<=0||height<=0||left+width>100||top+height>100)throw Error('Crop values must form a valid area within the image.');sx=img.width*left/100;sy=img.height*top/100;sw=img.width*width/100;sh=img.height*height/100;}
         c.width=sw;c.height=sh;ctx.drawImage(img,sx,sy,sw,sh,0,0,sw,sh);
         if(id==='image-gray'){const data=ctx.getImageData(0,0,c.width,c.height);for(let i=0;i<data.data.length;i+=4){const y=.299*data.data[i]+.587*data.data[i+1]+.114*data.data[i+2];data.data[i]=data.data[i+1]=data.data[i+2]=y;}ctx.putImageData(data,0,0);}
-        const type=id==='webp-convert'?'image/webp':'image/png',blob=await new Promise(ok=>c.toBlob(ok,type,.9));save(blob,'toolora-image.'+(type==='image/webp'?'webp':'png'));URL.revokeObjectURL(url);status.textContent='Done.';return;
+        const type=id==='webp-convert'?'image/webp':'image/png',blob=await new Promise(ok=>c.toBlob(ok,type,.9));if(!blob)throw Error('The browser could not create the output image.');save(blob,'toolora-image.'+(type==='image/webp'?'webp':'png'));URL.revokeObjectURL(url);status.textContent='Done.';return;
       }
       let result='';
       if(id==='word-count'){const words=v.trim()?v.trim().split(/\s+/).length:0;result='Words: '+words+'\nCharacters: '+v.length+'\nCharacters without spaces: '+v.replace(/\s/g,'').length;}
       if(id==='remove-spaces')result=v.replace(/[ \t]+/g,' ').replace(/^\s+|\s+$/gm,'');
       if(id==='sort-lines')result=v.split(/\r?\n/).sort((a,b)=>a.localeCompare(b)).join('\n');
-      if(id==='html-format'||id==='xml-format')result=v.replace(/>\s*</g,'>\n<').replace(/(<[^/!?][^>]*>)/g,'$1\n').replace(/\n{2,}/g,'\n').trim();
+      if(id==='html-format'||id==='xml-format'){const doc=new DOMParser().parseFromString(v,id==='xml-format'?'application/xml':'text/html');if(id==='xml-format'&&doc.querySelector('parsererror'))throw Error('Invalid XML. Please check the document syntax.');if(id==='html-format'){const serializer=new XMLSerializer();result='<!doctype html>\n'+serializer.serializeToString(doc.documentElement);}else result=new XMLSerializer().serializeToString(doc).replace(/></g,'>\n<');}
       if(id==='css-minify')result=v.replace(/\/\*[\s\S]*?\*\//g,'').replace(/\s+/g,' ').replace(/\s*([{}:;,])\s*/g,'$1').trim();
-      if(id==='js-format')result=v.replace(/;\s*/g,';\n').replace(/\{\s*/g,'{\n  ').replace(/\s*\}/g,'\n}').trim();
+      if(id==='js-format')throw Error('A safe JavaScript formatter is not yet available. Use a dedicated formatter; this tool will not rewrite code with unsafe text substitutions.');
       if(id==='text-compare'){const a=document.getElementById('x-a').value,b=document.getElementById('x-b').value;result=a===b?'The texts are identical.':'The texts are different.';}
       if(id==='percent-calc'){const p=Number(document.getElementById('x-a').value),n=Number(document.getElementById('x-b').value);if(!Number.isFinite(p)||!Number.isFinite(n))throw Error('Enter valid numbers.');result=String(p/100*n);}
-      if(id==='unit-convert'){const n=Number(document.getElementById('x-a').value);if(!Number.isFinite(n))throw Error('Enter a valid number.');const u=document.getElementById('x-unit').value,fn={'km-mi':x=>x*.621371,'mi-km':x=>x/0.621371,'kg-lb':x=>x*2.20462,'lb-kg':x=>x/2.20462,'c-f':x=>x*9/5+32,'f-c':x=>(x-32)*5/9}[u];result=String(Number(fn(n).toFixed(6)));}
+      if(id==='unit-convert'){const n=Number(document.getElementById('x-a').value);if(!Number.isFinite(n))throw Error('Enter a valid number.');const u=document.getElementById('x-unit').value,fn={'km-mi':x=>x*.621371,'mi-km':x=>x/0.621371,'kg-lb':x=>x*2.20462,'lb-kg':x=>x/2.20462,'c-f':x=>x*9/5+32,'f-c':x=>(x-32)*5/9}[u];if(!fn)throw Error('Unsupported conversion.');result=String(Number(fn(n).toFixed(6)));}
       out.textContent=result;status.textContent='Done.';
       if(['remove-spaces','sort-lines','html-format','css-minify','js-format','xml-format'].includes(id))save(new Blob([result],{type:'text/plain;charset=utf-8'}),'toolora-result.txt');
     }catch(e){status.textContent=e.message||'Something went wrong.';}
