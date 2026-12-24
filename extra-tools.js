@@ -59,6 +59,7 @@
     if(id==='unit-convert')fields='<label>Value<input id="x-a" type="number" value="1"></label><label>Convert<select id="x-unit"><option value="km-mi">Kilometres → Miles</option><option value="mi-km">Miles → Kilometres</option><option value="kg-lb">Kilograms → Pounds</option><option value="lb-kg">Pounds → Kilograms</option><option value="c-f">°C → °F</option><option value="f-c">°F → °C</option></select></label>';
     panel.innerHTML='<div class="advanced-intro"><h3>'+d[1]+'</h3><p>'+d[2]+'. Free processing in your browser where supported.</p></div><div class="advanced-fields">'+fields+'</div><div class="advanced-actions"><button class="primary" id="x-run">Run tool</button><a class="secondary" id="x-download" hidden>Download result</a></div><p id="x-status" role="status" aria-live="polite"></p><pre id="x-output" style="white-space:pre-wrap;overflow-wrap:anywhere"></pre>';
     document.getElementById('x-run').onclick=()=>run(id);
+    if(window.matchMedia('(max-width:760px)').matches)setTimeout(()=>workspace.scrollIntoView({behavior:'smooth',block:'start'}),80);
   }
   function save(blob,name){const a=document.getElementById('x-download');a.href=URL.createObjectURL(blob);a.download=name;a.textContent='Download '+name;a.hidden=false;}
   async function lib(){if(!window.PDFLib)await new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js';s.onload=ok;s.onerror=no;document.head.appendChild(s);});return window.PDFLib;}
