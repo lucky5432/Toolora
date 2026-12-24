@@ -1,19 +1,70 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://toolora.c87pm7jgww.workers.dev/</loc></url>
+  <url><loc>https://toolora.c87pm7jgww.workers.dev/about.html</loc></url>
   <url><loc>https://toolora.c87pm7jgww.workers.dev/privacy.html</loc></url>
-  <url><loc>https://toolora.c87pm7jgww.workers.dev/de/</loc></url>
   <url><loc>https://toolora.c87pm7jgww.workers.dev/en/</loc></url>
-  <url><loc>https://toolora.c87pm7jgww.workers.dev/de/textzaehler/</loc></url>
-  <url><loc>https://toolora.c87pm7jgww.workers.dev/de/gross-kleinschreibung/</loc></url>
-  <url><loc>https://toolora.c87pm7jgww.workers.dev/de/json-formatierer/</loc></url>
-  <url><loc>https://toolora.c87pm7jgww.workers.dev/de/url-encoder/</loc></url>
-  <url><loc>https://toolora.c87pm7jgww.workers.dev/de/base64-konverter/</loc></url>
-  <url><loc>https://toolora.c87pm7jgww.workers.dev/de/uuid-generator/</loc></url>
-  <url><loc>https://toolora.c87pm7jgww.workers.dev/en/word-counter/</loc></url>
-  <url><loc>https://toolora.c87pm7jgww.workers.dev/en/case-converter/</loc></url>
-  <url><loc>https://toolora.c87pm7jgww.workers.dev/en/json-formatter/</loc></url>
-  <url><loc>https://toolora.c87pm7jgww.workers.dev/en/url-encoder/</loc></url>
+  <url><loc>https://toolora.c87pm7jgww.workers.dev/de/</loc></url>
+  <url><loc>https://toolora.c87pm7jgww.workers.dev/text-counter.html</loc></url>
+  <url><loc>https://toolora.c87pm7jgww.workers.dev/case-converter.html</loc></url>
+  <url><loc>https://toolora.c87pm7jgww.workers.dev/en/audio-to-mp3/</loc></url>
   <url><loc>https://toolora.c87pm7jgww.workers.dev/en/base64-encoder/</loc></url>
+  <url><loc>https://toolora.c87pm7jgww.workers.dev/en/case-converter/</loc></url>
+  <url><loc>https://toolora.c87pm7jgww.workers.dev/en/css-minifier/</loc></url>
+  <url><loc>https://toolora.c87pm7jgww.workers.dev/en/grayscale-image/</loc></url>
+  <url><loc>https://toolora.c87pm7jgww.workers.dev/en/html-formatter/</loc></url>
+  <url><loc>https://toolora.c87pm7jgww.workers.dev/en/image-compress/</loc></url>
+  <url><loc>https://toolora.c87pm7jgww.workers.dev/en/image-cropper/</loc></url>
+  <url><loc>https://toolora.c87pm7jgww.workers.dev/en/image-resize/</loc></url>
+  <url><loc>https://toolora.c87pm7jgww.workers.dev/en/javascript-formatter/</loc></url>
+  <url><loc>https://toolora.c87pm7jgww.workers.dev/en/jpg-to-pdf/</loc></url>
+  <url><loc>https://toolora.c87pm7jgww.workers.dev/en/json-formatter/</loc></url>
+  <url><loc>https://toolora.c87pm7jgww.workers.dev/en/password-generator/</loc></url>
+  <url><loc>https://toolora.c87pm7jgww.workers.dev/en/pdf-merge/</loc></url>
+  <url><loc>https://toolora.c87pm7jgww.workers.dev/en/pdf-optimizer/</loc></url>
+  <url><loc>https://toolora.c87pm7jgww.workers.dev/en/pdf-rotator/</loc></url>
+  <url><loc>https://toolora.c87pm7jgww.workers.dev/en/pdf-split/</loc></url>
+  <url><loc>https://toolora.c87pm7jgww.workers.dev/en/pdf-to-jpg/</loc></url>
+  <url><loc>https://toolora.c87pm7jgww.workers.dev/en/percentage-calculator/</loc></url>
+  <url><loc>https://toolora.c87pm7jgww.workers.dev/en/qr-code-generator/</loc></url>
+  <url><loc>https://toolora.c87pm7jgww.workers.dev/en/remove-extra-spaces/</loc></url>
+  <url><loc>https://toolora.c87pm7jgww.workers.dev/en/sign-pdf/</loc></url>
+  <url><loc>https://toolora.c87pm7jgww.workers.dev/en/sort-lines/</loc></url>
+  <url><loc>https://toolora.c87pm7jgww.workers.dev/en/text-compare/</loc></url>
+  <url><loc>https://toolora.c87pm7jgww.workers.dev/en/unit-converter/</loc></url>
+  <url><loc>https://toolora.c87pm7jgww.workers.dev/en/url-encoder/</loc></url>
   <url><loc>https://toolora.c87pm7jgww.workers.dev/en/uuid-generator/</loc></url>
+  <url><loc>https://toolora.c87pm7jgww.workers.dev/en/webp-converter/</loc></url>
+  <url><loc>https://toolora.c87pm7jgww.workers.dev/en/word-counter/</loc></url>
+  <url><loc>https://toolora.c87pm7jgww.workers.dev/en/xml-formatter/</loc></url>
+  <url><loc>https://toolora.c87pm7jgww.workers.dev/de/audio-to-mp3/</loc></url>
+  <url><loc>https://toolora.c87pm7jgww.workers.dev/de/base64-konverter/</loc></url>
+  <url><loc>https://toolora.c87pm7jgww.workers.dev/de/css-minifier/</loc></url>
+  <url><loc>https://toolora.c87pm7jgww.workers.dev/de/grayscale-image/</loc></url>
+  <url><loc>https://toolora.c87pm7jgww.workers.dev/de/gross-kleinschreibung/</loc></url>
+  <url><loc>https://toolora.c87pm7jgww.workers.dev/de/html-formatter/</loc></url>
+  <url><loc>https://toolora.c87pm7jgww.workers.dev/de/image-compress/</loc></url>
+  <url><loc>https://toolora.c87pm7jgww.workers.dev/de/image-cropper/</loc></url>
+  <url><loc>https://toolora.c87pm7jgww.workers.dev/de/image-resize/</loc></url>
+  <url><loc>https://toolora.c87pm7jgww.workers.dev/de/javascript-formatter/</loc></url>
+  <url><loc>https://toolora.c87pm7jgww.workers.dev/de/jpg-to-pdf/</loc></url>
+  <url><loc>https://toolora.c87pm7jgww.workers.dev/de/json-formatierer/</loc></url>
+  <url><loc>https://toolora.c87pm7jgww.workers.dev/de/password-generator/</loc></url>
+  <url><loc>https://toolora.c87pm7jgww.workers.dev/de/pdf-merge/</loc></url>
+  <url><loc>https://toolora.c87pm7jgww.workers.dev/de/pdf-optimizer/</loc></url>
+  <url><loc>https://toolora.c87pm7jgww.workers.dev/de/pdf-rotator/</loc></url>
+  <url><loc>https://toolora.c87pm7jgww.workers.dev/de/pdf-split/</loc></url>
+  <url><loc>https://toolora.c87pm7jgww.workers.dev/de/pdf-to-jpg/</loc></url>
+  <url><loc>https://toolora.c87pm7jgww.workers.dev/de/percentage-calculator/</loc></url>
+  <url><loc>https://toolora.c87pm7jgww.workers.dev/de/qr-code-generator/</loc></url>
+  <url><loc>https://toolora.c87pm7jgww.workers.dev/de/remove-extra-spaces/</loc></url>
+  <url><loc>https://toolora.c87pm7jgww.workers.dev/de/sign-pdf/</loc></url>
+  <url><loc>https://toolora.c87pm7jgww.workers.dev/de/sort-lines/</loc></url>
+  <url><loc>https://toolora.c87pm7jgww.workers.dev/de/text-compare/</loc></url>
+  <url><loc>https://toolora.c87pm7jgww.workers.dev/de/textzaehler/</loc></url>
+  <url><loc>https://toolora.c87pm7jgww.workers.dev/de/unit-converter/</loc></url>
+  <url><loc>https://toolora.c87pm7jgww.workers.dev/de/url-encoder/</loc></url>
+  <url><loc>https://toolora.c87pm7jgww.workers.dev/de/uuid-generator/</loc></url>
+  <url><loc>https://toolora.c87pm7jgww.workers.dev/de/webp-converter/</loc></url>
+  <url><loc>https://toolora.c87pm7jgww.workers.dev/de/xml-formatter/</loc></url>
 </urlset>
