@@ -165,5 +165,5 @@
   }
   menu.addEventListener('click',e=>{const b=e.target.closest('[data-extra]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();open(b.dataset.extra);},true);
   document.addEventListener('click',e=>{if(e.target.closest('.tool[data-tool],.tool[data-advanced]')){panel.hidden=true;showBase(true);}},true);
-  const style=document.createElement('style');style.textContent='#toolora-extra-tools{display:contents}#extra-tool-panel{padding:20px 0}#extra-tool-panel[hidden]{display:none!important}#extra-tool-panel textarea{min-height:120px}#extra-tool-panel pre{font:13px/1.5 ui-monospace,monospace;background:#f7f8fc;padding:12px;border-radius:10px;margin-top:12px}';document.head.appendChild(style);
+  const style=document.createElement('style');style.textContent='#toolora-extra-tools{display:contents}#extra-tool-panel{padding:20px 0}#extra-tool-panel[hidden]{display:none!important}#extra-tool-panel textarea{min-height:120px}#extra-tool-panel pre{font:13px/1.5 ui-monospace,monospace;background:#07132e;color:#f5f7ff;padding:12px;border:1px solid rgba(137,172,235,.3);border-radius:10px;margin-top:12px;white-space:pre-wrap;overflow-wrap:anywhere}#extra-tool-panel pre:empty{display:none!important}';document.head.appendChild(style);
 })();
