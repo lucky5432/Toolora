@@ -33,7 +33,7 @@
     tr:{count:'31 araç · Her zaman ücretsiz'}
   };
   const list=document.createElement('div');list.id='toolora-extra-tools';
-  list.innerHTML=defs.map(([id,name,desc])=>'<button class="tool" type="button" data-extra="'+id+'"><span class="tool-icon">✦</span><span><b>'+name+'</b><small>'+desc+'</small></span></button>').join('');
+  const translate=window.tooloraTranslate||((s)=>s);\n  list.innerHTML=defs.map(([id,name,desc])=>'<button class="tool" type="button" data-extra="'+id+'"><span class="tool-icon">✦</span><span><b>'+esc(translate(name))+'</b><small>'+esc(translate(desc+'.'))+'</small></span></button>').join('');
   menu.appendChild(list);
   const count=document.querySelector('[data-i18n="toolsCount"]');
   function updateCount(){if(count)count.textContent=(translations[document.documentElement.lang]||translations.en).count;}
@@ -47,7 +47,7 @@
     const d=defs.find(x=>x[0]===id);if(!d)return;
     showBase(false);panel.hidden=false;
     document.querySelectorAll('.tool').forEach(b=>b.classList.toggle('active',b.dataset.extra===id));
-    document.getElementById('tool-title').textContent=d[1];
+    const translate=window.tooloraTranslate||((s)=>s);document.getElementById('tool-title').textContent=translate(d[1]);
     let fields='';
     if(id==='url-to-mp3')fields='<label>Direct audio URL<input id="x-audio-url" type="url" inputmode="url" placeholder="https://example.com/audio.wav"></label><small>Direct links to audio files only. The source must allow browser access (CORS).</small>';
     if(['pdf-compress','pdf-rotate','pdf-sign','pdf-to-jpg'].includes(id)) fields='<label>PDF file<input id="x-file" type="file" accept="application/pdf"></label>';
@@ -59,7 +59,7 @@
     if(id==='text-compare')fields='<label>Text A<textarea id="x-a" rows="5"></textarea></label><label>Text B<textarea id="x-b" rows="5"></textarea></label>';
     if(id==='percent-calc')fields='<label>What is (%) of<input id="x-a" type="number" value="20"></label><label>Number<input id="x-b" type="number" value="150"></label>';
     if(id==='unit-convert')fields='<label>Value<input id="x-a" type="number" value="1"></label><label>Convert<select id="x-unit"><option value="km-mi">Kilometres → Miles</option><option value="mi-km">Miles → Kilometres</option><option value="kg-lb">Kilograms → Pounds</option><option value="lb-kg">Pounds → Kilograms</option><option value="c-f">°C → °F</option><option value="f-c">°F → °C</option></select></label>';
-    const translate=window.tooloraTranslate||((s)=>s);const desc=translate(d[2]+'.');panel.innerHTML='<div class="advanced-intro"><h3>'+d[1]+'</h3><p>'+esc(desc)+'</p></div><div class="advanced-fields">'+fields+'</div><div class="advanced-actions"><button class="primary" id="x-run">Run tool</button><a class="secondary" id="x-download" hidden>Download result</a></div><p id="x-status" role="status" aria-live="polite"></p><pre id="x-output" style="white-space:pre-wrap;overflow-wrap:anywhere"></pre>';
+    const desc=translate(d[2]+'.');panel.innerHTML='<div class="advanced-intro"><h3>'+d[1]+'</h3><p>'+esc(desc)+'</p></div><div class="advanced-fields">'+fields+'</div><div class="advanced-actions"><button class="primary" id="x-run">Run tool</button><a class="secondary" id="x-download" hidden>Download result</a></div><p id="x-status" role="status" aria-live="polite"></p><pre id="x-output" style="white-space:pre-wrap;overflow-wrap:anywhere"></pre>';
     document.getElementById('x-run').onclick=()=>run(id);
     if(window.matchMedia('(max-width:760px)').matches)setTimeout(()=>workspace.scrollIntoView({behavior:'smooth',block:'start'}),80);
   }
