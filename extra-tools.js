@@ -1,0 +1,112 @@
+(() => {
+  const menu=document.querySelector('.tool-menu'), workspace=document.querySelector('.workspace');
+  if(!menu||!workspace||document.getElementById('toolora-extra-tools')) return;
+  const defs=[
+    ['pdf-compress','PDF compressor','Reduce PDF file size'],
+    ['pdf-rotate','PDF rotator','Rotate PDF pages'],
+    ['pdf-sign','Sign PDF','Add a drawn signature'],
+    ['pdf-to-jpg','PDF to JPG','Convert PDF pages to images'],
+    ['jpg-to-pdf','JPG to PDF','Create a PDF from images'],
+    ['webp-convert','WebP converter','Convert images to WebP'],
+    ['image-crop','Image cropper','Crop an image'],
+    ['image-gray','Black & white image','Convert image to grayscale'],
+    ['word-count','Word counter','Count words and characters'],
+    ['text-compare','Text comparer','Compare two text passages'],
+    ['remove-spaces','Remove extra spaces','Clean up whitespace'],
+    ['sort-lines','Sort lines','Sort text alphabetically'],
+    ['html-format','HTML formatter','Format HTML code'],
+    ['css-minify','CSS minifier','Minify CSS code'],
+    ['js-format','JavaScript formatter','Basic JavaScript formatting'],
+    ['xml-format','XML formatter','Format XML code'],
+    ['percent-calc','Percentage calculator','Calculate percentages'],
+    ['unit-convert','Unit converter','Convert common units']
+  ];
+  const translations={
+    en:{count:'30 tools · Always free'},
+    de:{count:'30 Tools · Immer kostenlos'},
+    fr:{count:'30 outils · Toujours gratuits'},
+    es:{count:'30 herramientas · Siempre gratis'},
+    it:{count:'30 strumenti · Sempre gratuiti'},
+    pt:{count:'30 ferramentas · Sempre grátis'},
+    nl:{count:'30 tools · Altijd gratis'},
+    tr:{count:'30 araç · Her zaman ücretsiz'}
+  };
+  const list=document.createElement('div');list.id='toolora-extra-tools';
+  list.innerHTML=defs.map(([id,name,desc])=>'<button class="tool" type="button" data-extra="'+id+'"><span class="tool-icon">✦</span><span><b>'+name+'</b><small>'+desc+'</small></span></button>').join('');
+  menu.appendChild(list);
+  const count=document.querySelector('[data-i18n="toolsCount"]');
+  function updateCount(){if(count)count.textContent=(translations[document.documentElement.lang]||translations.en).count;}
+  updateCount();document.querySelector('#language')?.addEventListener('change',()=>setTimeout(updateCount,0));
+  const panel=document.createElement('div');panel.id='extra-tool-panel';panel.hidden=true;
+  workspace.appendChild(panel);
+  const old=['#input-label','#input','#stats','.actions','.privacy','#advanced-tool-panel'];
+  const showBase=show=>old.forEach(s=>{const e=workspace.querySelector(s);if(e){e.hidden=!show;e.style.display=show?'':'none';}});
+  const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  function open(id){
+    const d=defs.find(x=>x[0]===id);if(!d)return;
+    showBase(false);panel.hidden=false;
+    document.querySelectorAll('.tool').forEach(b=>b.classList.toggle('active',b.dataset.extra===id));
+    document.getElementById('tool-title').textContent=d[1];
+    let fields='';
+    if(['pdf-compress','pdf-rotate','pdf-sign','pdf-to-jpg'].includes(id)) fields='<label>PDF file<input id="x-file" type="file" accept="application/pdf"></label>';
+    if(id==='pdf-rotate')fields+='<label>Rotation<select id="x-rotation"><option value="90">90°</option><option value="180">180°</option><option value="270">270°</option></select></label>';
+    if(id==='pdf-sign')fields+='<label>Signature text<input id="x-signtext" maxlength="50" placeholder="Your name"></label>';
+    if(['jpg-to-pdf','webp-convert','image-crop','image-gray'].includes(id))fields='<label>Image file<input id="x-file" type="file" accept="image/*" '+(id==='jpg-to-pdf'?'multiple':'')+'></label>';
+    if(id==='image-crop')fields+='<label>Crop from left (%)<input id="x-left" type="number" min="0" max="90" value="10"></label><label>Crop from top (%)<input id="x-top" type="number" min="0" max="90" value="10"></label><label>Crop width (%)<input id="x-width" type="number" min="10" max="100" value="80"></label><label>Crop height (%)<input id="x-height" type="number" min="10" max="100" value="80"></label>';
+    if(['word-count','remove-spaces','sort-lines','html-format','css-minify','js-format','xml-format'].includes(id))fields='<label>Input<textarea id="x-text" rows="8" placeholder="Paste your text or code"></textarea></label>';
+    if(id==='text-compare')fields='<label>Text A<textarea id="x-a" rows="5"></textarea></label><label>Text B<textarea id="x-b" rows="5"></textarea></label>';
+    if(id==='percent-calc')fields='<label>What is (%) of<input id="x-a" type="number" value="20"></label><label>Number<input id="x-b" type="number" value="150"></label>';
+    if(id==='unit-convert')fields='<label>Value<input id="x-a" type="number" value="1"></label><label>Convert<select id="x-unit"><option value="km-mi">Kilometres → Miles</option><option value="mi-km">Miles → Kilometres</option><option value="kg-lb">Kilograms → Pounds</option><option value="lb-kg">Pounds → Kilograms</option><option value="c-f">°C → °F</option><option value="f-c">°F → °C</option></select></label>';
+    panel.innerHTML='<div class="advanced-intro"><h3>'+d[1]+'</h3><p>'+d[2]+'. Free processing in your browser where supported.</p></div><div class="advanced-fields">'+fields+'</div><div class="advanced-actions"><button class="primary" id="x-run">Run tool</button><a class="secondary" id="x-download" hidden>Download result</a></div><p id="x-status" role="status" aria-live="polite"></p><pre id="x-output" style="white-space:pre-wrap;overflow-wrap:anywhere"></pre>';
+    document.getElementById('x-run').onclick=()=>run(id);
+  }
+  function save(blob,name){const a=document.getElementById('x-download');a.href=URL.createObjectURL(blob);a.download=name;a.textContent='Download '+name;a.hidden=false;}
+  async function lib(){if(!window.PDFLib)await new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js';s.onload=ok;s.onerror=no;document.head.appendChild(s);});return window.PDFLib;}
+  async function run(id){
+    const status=document.getElementById('x-status'),out=document.getElementById('x-output'),v=document.getElementById('x-text')?.value||'';
+    status.textContent='Processing…';out.textContent='';
+    try{
+      if(['pdf-rotate','pdf-compress','pdf-sign'].includes(id)){
+        const f=document.getElementById('x-file').files[0];if(!f)throw Error('Choose a PDF file.');
+        const {PDFDocument,degrees}=await lib(),pdf=await PDFDocument.load(await f.arrayBuffer());
+        if(id==='pdf-rotate'){const deg=Number(document.getElementById('x-rotation').value);pdf.getPages().forEach(p=>p.setRotation(degrees((p.getRotation().angle+deg)%360)));}
+        if(id==='pdf-sign'){
+          const text=document.getElementById('x-signtext').value.trim();if(!text)throw Error('Enter your signature text.');
+          const page=pdf.getPages()[0],font=await pdf.embedFont('Helvetica');page.drawText(text,{x:50,y:50,size:24,font});
+        }
+        save(new Blob([await pdf.save({useObjectStreams:true})],{type:'application/pdf'}),'toolora-'+id+'.pdf');status.textContent='Done. Download your PDF.';return;
+      }
+      if(id==='pdf-to-jpg')throw Error('PDF-to-image conversion is not yet supported in this release.');
+      if(id==='jpg-to-pdf'){
+        const files=[...document.getElementById('x-file').files];if(!files.length)throw Error('Choose one or more images.');
+        const {PDFDocument}=await lib(),pdf=await PDFDocument.create();
+        for(const f of files){const bytes=await f.arrayBuffer();let img;if(f.type==='image/png')img=await pdf.embedPng(bytes);else if(['image/jpeg','image/jpg'].includes(f.type))img=await pdf.embedJpg(bytes);else throw Error('Use JPG or PNG images.');const page=pdf.addPage([img.width,img.height]);page.drawImage(img,{x:0,y:0,width:img.width,height:img.height});}
+        save(new Blob([await pdf.save()],{type:'application/pdf'}),'toolora-images.pdf');status.textContent='Done.';return;
+      }
+      if(['webp-convert','image-gray','image-crop'].includes(id)){
+        const f=document.getElementById('x-file').files[0];if(!f)throw Error('Choose an image.');
+        const img=new Image(),url=URL.createObjectURL(f);await new Promise((ok,no)=>{img.onload=ok;img.onerror=no;img.src=url;});
+        const c=document.createElement('canvas'),ctx=c.getContext('2d');let sx=0,sy=0,sw=img.width,sh=img.height;
+        if(id==='image-crop'){sx=img.width*Number(document.getElementById('x-left').value)/100;sy=img.height*Number(document.getElementById('x-top').value)/100;sw=img.width*Number(document.getElementById('x-width').value)/100;sh=img.height*Number(document.getElementById('x-height').value)/100;if(sx+sw>img.width||sy+sh>img.height)throw Error('Crop area exceeds the image dimensions.');}
+        c.width=sw;c.height=sh;ctx.drawImage(img,sx,sy,sw,sh,0,0,sw,sh);
+        if(id==='image-gray'){const data=ctx.getImageData(0,0,c.width,c.height);for(let i=0;i<data.data.length;i+=4){const y=.299*data.data[i]+.587*data.data[i+1]+.114*data.data[i+2];data.data[i]=data.data[i+1]=data.data[i+2]=y;}ctx.putImageData(data,0,0);}
+        const type=id==='webp-convert'?'image/webp':'image/png',blob=await new Promise(ok=>c.toBlob(ok,type,.9));save(blob,'toolora-image.'+(type==='image/webp'?'webp':'png'));URL.revokeObjectURL(url);status.textContent='Done.';return;
+      }
+      let result='';
+      if(id==='word-count'){const words=v.trim()?v.trim().split(/\s+/).length:0;result='Words: '+words+'\nCharacters: '+v.length+'\nCharacters without spaces: '+v.replace(/\s/g,'').length;}
+      if(id==='remove-spaces')result=v.replace(/[ \t]+/g,' ').replace(/^\s+|\s+$/gm,'');
+      if(id==='sort-lines')result=v.split(/\r?\n/).sort((a,b)=>a.localeCompare(b)).join('\n');
+      if(id==='html-format'||id==='xml-format')result=v.replace(/>\s*</g,'>\n<').replace(/(<[^/!?][^>]*>)/g,'$1\n').replace(/\n{2,}/g,'\n').trim();
+      if(id==='css-minify')result=v.replace(/\/\*[\s\S]*?\*\//g,'').replace(/\s+/g,' ').replace(/\s*([{}:;,])\s*/g,'$1').trim();
+      if(id==='js-format')result=v.replace(/;\s*/g,';\n').replace(/\{\s*/g,'{\n  ').replace(/\s*\}/g,'\n}').trim();
+      if(id==='text-compare'){const a=document.getElementById('x-a').value,b=document.getElementById('x-b').value;result=a===b?'The texts are identical.':'The texts are different.';}
+      if(id==='percent-calc')result=(Number(document.getElementById('x-a').value)/100*Number(document.getElementById('x-b').value)).toString();
+      if(id==='unit-convert'){const n=Number(document.getElementById('x-a').value),u=document.getElementById('x-unit').value,fn={'km-mi':x=>x*.621371,'mi-km':x=>x/0.621371,'kg-lb':x=>x*2.20462,'lb-kg':x=>x/2.20462,'c-f':x=>x*9/5+32,'f-c':x=>(x-32)*5/9}[u];result=String(fn(n));}
+      out.textContent=result;status.textContent='Done.';
+      if(['remove-spaces','sort-lines','html-format','css-minify','js-format','xml-format'].includes(id))save(new Blob([result],{type:'text/plain;charset=utf-8'}),'toolora-result.txt');
+    }catch(e){status.textContent=e.message||'Something went wrong.';}
+  }
+  menu.addEventListener('click',e=>{const b=e.target.closest('[data-extra]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();open(b.dataset.extra);},true);
+  document.addEventListener('click',e=>{if(e.target.closest('.tool[data-tool],.tool[data-advanced]')){panel.hidden=true;showBase(true);}},true);
+  const style=document.createElement('style');style.textContent='#toolora-extra-tools{display:contents}#extra-tool-panel{padding:20px 0}#extra-tool-panel[hidden]{display:none!important}#extra-tool-panel textarea{min-height:120px}#extra-tool-panel pre{font:13px/1.5 ui-monospace,monospace;background:#f7f8fc;padding:12px;border-radius:10px;margin-top:12px}';document.head.appendChild(style);
+})();
