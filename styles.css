@@ -9,3 +9,62 @@
   .tool-menu .tool>span:last-child{display:block;flex:1;min-width:0}
   .tool-menu .tool b,.tool-menu .tool small{overflow-wrap:anywhere}
 }
+
+
+/* Toolora visual refresh: clear cards, consistent spacing and responsive navigation */
+.tool-menu{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:8px;
+  padding:14px;
+  background:linear-gradient(180deg,#fff,#fbfcff);
+  box-shadow:0 10px 30px rgba(25,38,75,.045);
+}
+.tool-menu .tool{
+  display:flex;
+  align-items:center;
+  width:100%;
+  min-width:0;
+  min-height:76px;
+  gap:12px;
+  padding:13px 12px;
+  border:1px solid transparent;
+  border-radius:14px;
+  transition:background .18s ease,border-color .18s ease,transform .18s ease;
+}
+.tool-menu .tool:hover{background:#f8f9ff;border-color:#e6e9ff;transform:translateY(-1px)}
+.tool-menu .tool.active{background:#f0f2ff;border-color:#dfe4ff;color:#3549c6}
+.tool-menu .tool-icon{
+  display:flex;
+  flex:0 0 40px;
+  width:40px;
+  height:40px;
+  align-items:center;
+  justify-content:center;
+  border-radius:12px;
+  background:#f1f3fb;
+  color:#4f63df;
+  font-size:20px;
+  line-height:1;
+  white-space:nowrap;
+}
+.tool-menu .tool>span:last-child{display:block;flex:1;min-width:0}
+.tool-menu .tool b{font-size:14px;line-height:1.3;overflow-wrap:anywhere}
+.tool-menu .tool small{font-size:11px;line-height:1.4;overflow-wrap:anywhere}
+.workspace{box-shadow:0 10px 30px rgba(25,38,75,.045)}
+.workspace-head{gap:12px}
+textarea{background:#fcfdff}
+.primary,.cta{transition:transform .18s ease,box-shadow .18s ease}
+.primary:hover,.cta:hover{transform:translateY(-1px);box-shadow:0 9px 20px #4f63df35}
+.secondary{transition:background .18s ease,border-color .18s ease}
+.secondary:hover{background:#f7f8ff}
+button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #9ca8ff;outline-offset:2px}
+@media(max-width:760px){
+  .tool-menu{display:flex;flex-direction:column;gap:6px;padding:10px}
+  .tool-menu .tool{min-height:66px;padding:10px 12px;gap:12px}
+  .tool-menu .tool-icon{flex:0 0 40px;width:40px;height:40px}
+  .tool-menu .tool b{font-size:14px}
+  .tool-menu .tool small{font-size:12px}
+  .workspace{padding:20px}
+  .hero{margin-top:18px}
+}
