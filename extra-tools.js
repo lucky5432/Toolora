@@ -19,7 +19,8 @@
     ['js-format','JavaScript formatter','Basic JavaScript formatting'],
     ['xml-format','XML formatter','Format XML code'],
     ['percent-calc','Percentage calculator','Calculate percentages'],
-    ['unit-convert','Unit converter','Convert common units']
+    ['unit-convert','Unit converter','Convert common units'],
+    ['url-to-mp3','URL to MP3','Convert a direct audio URL to an MP3 file']
   ];
   const translations={
     en:{count:'30 tools · Always free'},
@@ -48,6 +49,7 @@
     document.querySelectorAll('.tool').forEach(b=>b.classList.toggle('active',b.dataset.extra===id));
     document.getElementById('tool-title').textContent=d[1];
     let fields='';
+    if(id==='url-to-mp3')fields='<label>Direct audio URL<input id="x-audio-url" type="url" inputmode="url" placeholder="https://example.com/audio.wav"></label><small>Direct links to audio files only. The source must allow browser access (CORS).</small>';
     if(['pdf-compress','pdf-rotate','pdf-sign','pdf-to-jpg'].includes(id)) fields='<label>PDF file<input id="x-file" type="file" accept="application/pdf"></label>';
     if(id==='pdf-rotate')fields+='<label>Rotation<select id="x-rotation"><option value="90">90°</option><option value="180">180°</option><option value="270">270°</option></select></label>';
     if(id==='pdf-sign')fields+='<label>Signature text<input id="x-signtext" maxlength="50" placeholder="Your name"></label>';
@@ -67,6 +69,35 @@
     const status=document.getElementById('x-status'),out=document.getElementById('x-output'),v=document.getElementById('x-text')?.value||'';
     status.textContent='Processing…';out.textContent='';
     try{
+      if(id==='url-to-mp3'){
+        const raw=document.getElementById('x-audio-url').value.trim();
+        if(!/^https?:\\/\\//i.test(raw))throw Error('Enter a valid direct http(s) audio URL.');
+        const u=new URL(raw);if(u.username||u.password)throw Error('URLs containing login credentials are not supported.');
+        status.textContent='Downloading audio…';
+        const response=await fetch(u.href,{mode:'cors'});if(!response.ok)throw Error('The audio server returned HTTP '+response.status+'.');
+        const type=(response.headers.get('content-type')||'').toLowerCase();
+        const source=await response.blob();if(source.size>50*1024*1024)throw Error('Maximum audio file size is 50 MB.');
+        if(!type.startsWith('audio/')&&!/\\.(mp3|wav|ogg|oga|m4a|aac|flac)(?:$|[?#])/i.test(u.href))throw Error('The URL does not appear to point to an audio file.');
+        if(type.includes('audio/mpeg')||/\\.mp3(?:$|[?#])/i.test(u.href)){
+          save(new Blob([source],{type:'audio/mpeg'}),'toolora-audio.mp3');status.textContent='This is already an MP3. Download is ready.';return;
+        }
+        status.textContent='Converting audio to MP3…';
+        if(!window.lamejs)await new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js';s.onload=ok;s.onerror=no;document.head.appendChild(s);});
+        const AudioCtx=window.AudioContext||window.webkitAudioContext;if(!AudioCtx)throw Error('Audio conversion is not supported in this browser.');
+        const ctx=new AudioCtx();let decoded;
+        try{decoded=await ctx.decodeAudioData(await source.arrayBuffer());}finally{await ctx.close();}
+        const rate=decoded.sampleRate;
+        if(![44100,48000].includes(rate))throw Error('This audio sample rate is not supported. Try a 44.1 or 48 kHz audio file.');
+        const channels=Math.min(2,decoded.numberOfChannels),encoder=new lamejs.Mp3Encoder(channels,rate,128),chunks=[];
+        const left=decoded.getChannelData(0),right=channels===2?decoded.getChannelData(1):null,block=1152;
+        for(let pos=0;pos<decoded.length;pos+=block){
+          const end=Math.min(pos+block,decoded.length),l=new Int16Array(end-pos),rr=channels===2?new Int16Array(end-pos):null;
+          for(let i=pos;i<end;i++){l[i-pos]=Math.max(-32768,Math.min(32767,left[i]*32767));if(rr)rr[i-pos]=Math.max(-32768,Math.min(32767,right[i]*32767));}
+          const buf=channels===2?encoder.encodeBuffer(l,rr):encoder.encodeBuffer(l);if(buf.length)chunks.push(new Uint8Array(buf));
+        }
+        const tail=encoder.flush();if(tail.length)chunks.push(new Uint8Array(tail));
+        save(new Blob(chunks,{type:'audio/mpeg'}),'toolora-converted.mp3');status.textContent='Conversion complete. Download your MP3.';return;
+      }
       if(['pdf-rotate','pdf-compress','pdf-sign'].includes(id)){
         const f=document.getElementById('x-file').files[0];if(!f)throw Error('Choose a PDF file.');
         const {PDFDocument,degrees}=await lib(),pdf=await PDFDocument.load(await f.arrayBuffer(),{updateMetadata:false});
