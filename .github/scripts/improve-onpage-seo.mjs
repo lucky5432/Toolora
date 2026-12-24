@@ -13,7 +13,10 @@ const faqNames={en:"Frequently asked questions",de:"Häufig gestellte Fragen",fr
 for(const lang of langs){for(const enSlug of tools){const page=map[lang][enSlug];if(!page)continue;let html=fs.readFileSync(page.file,"utf8");
 const canonicalMatch=html.match(/<link[^>]*rel=["']canonical["'][^>]*href=["']([^"']+)["'][^>]*>/i),canonical=canonicalMatch?canonicalMatch[1]:base+lang+"/"+page.slug+"/";
 const titleMatch=html.match(/<title[^>]*>([\s\S]*?)<\/title>/i),title=strip(titleMatch?titleMatch[1]:page.h1);
-const descMatch=html.match(/<meta[^>]+name=["']description["']+[^>]+content=["']([^"']+)["'][^>]*>/i),desc=descMatch?descMatch[1]:"";
+const descMatch=html.match(/<meta[^>]+name=["']description["'][^>]*content=["']([^"']+)["'][^>]*>/i);
+let desc=descMatch?descMatch[1]:"";
+if(lang==="en"&&enSlug==="json-formatter"&&desc.length<60){const improved="Format, validate and make JSON data easier to read with this free online JSON formatter.";html=html.split(desc).join(improved);desc=improved;}
+html=html.replaceAll(',"priceCurrency":"USD"',"");
 if(!desc||desc.length<60)missingDescriptions.push(lang+"/"+page.slug);
 let related=[];for(const group of groups){if(group.includes(enSlug)){related=group.filter(x=>x!==enSlug&&map[lang][x]).slice(0,3);break;}}
 if(related.length&&!html.includes('class="toolora-related"')){const items=related.map(key=>{const p=map[lang][key];return '<li><a href="/'+lang+'/'+p.slug+'/">'+p.h1+'</a></li>';}).join("");const section='<section class="toolora-related" aria-labelledby="toolora-related-title"><h2 id="toolora-related-title">'+labels[lang]+'</h2><ul>'+items+'</ul></section>';if(html.includes("</main>")){html=html.replace("</main>",section+"</main>");relatedAdded++;}}
