@@ -1,70 +1,70 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://toolora.c87pm7jgww.workers.dev/</loc></url>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url><loc>https://toolora.c87pm7jgww.workers.dev/</loc><xhtml:link rel="alternate" hreflang="en" href="https://toolora.c87pm7jgww.workers.dev/en/"/><xhtml:link rel="alternate" hreflang="de" href="https://toolora.c87pm7jgww.workers.dev/de/"/></url>
+  <url><loc>https://toolora.c87pm7jgww.workers.dev/en/</loc><xhtml:link rel="alternate" hreflang="en" href="https://toolora.c87pm7jgww.workers.dev/en/"/><xhtml:link rel="alternate" hreflang="de" href="https://toolora.c87pm7jgww.workers.dev/de/"/></url>
+  <url><loc>https://toolora.c87pm7jgww.workers.dev/de/</loc><xhtml:link rel="alternate" hreflang="en" href="https://toolora.c87pm7jgww.workers.dev/en/"/><xhtml:link rel="alternate" hreflang="de" href="https://toolora.c87pm7jgww.workers.dev/de/"/></url>
   <url><loc>https://toolora.c87pm7jgww.workers.dev/about.html</loc></url>
   <url><loc>https://toolora.c87pm7jgww.workers.dev/privacy.html</loc></url>
-  <url><loc>https://toolora.c87pm7jgww.workers.dev/en/</loc></url>
-  <url><loc>https://toolora.c87pm7jgww.workers.dev/de/</loc></url>
   <url><loc>https://toolora.c87pm7jgww.workers.dev/text-counter.html</loc></url>
   <url><loc>https://toolora.c87pm7jgww.workers.dev/case-converter.html</loc></url>
-  <url><loc>https://toolora.c87pm7jgww.workers.dev/en/audio-to-mp3/</loc></url>
-  <url><loc>https://toolora.c87pm7jgww.workers.dev/en/base64-encoder/</loc></url>
-  <url><loc>https://toolora.c87pm7jgww.workers.dev/en/case-converter/</loc></url>
-  <url><loc>https://toolora.c87pm7jgww.workers.dev/en/css-minifier/</loc></url>
-  <url><loc>https://toolora.c87pm7jgww.workers.dev/en/grayscale-image/</loc></url>
-  <url><loc>https://toolora.c87pm7jgww.workers.dev/en/html-formatter/</loc></url>
-  <url><loc>https://toolora.c87pm7jgww.workers.dev/en/image-compress/</loc></url>
-  <url><loc>https://toolora.c87pm7jgww.workers.dev/en/image-cropper/</loc></url>
-  <url><loc>https://toolora.c87pm7jgww.workers.dev/en/image-resize/</loc></url>
-  <url><loc>https://toolora.c87pm7jgww.workers.dev/en/javascript-formatter/</loc></url>
-  <url><loc>https://toolora.c87pm7jgww.workers.dev/en/jpg-to-pdf/</loc></url>
-  <url><loc>https://toolora.c87pm7jgww.workers.dev/en/json-formatter/</loc></url>
-  <url><loc>https://toolora.c87pm7jgww.workers.dev/en/password-generator/</loc></url>
-  <url><loc>https://toolora.c87pm7jgww.workers.dev/en/pdf-merge/</loc></url>
-  <url><loc>https://toolora.c87pm7jgww.workers.dev/en/pdf-optimizer/</loc></url>
-  <url><loc>https://toolora.c87pm7jgww.workers.dev/en/pdf-rotator/</loc></url>
-  <url><loc>https://toolora.c87pm7jgww.workers.dev/en/pdf-split/</loc></url>
-  <url><loc>https://toolora.c87pm7jgww.workers.dev/en/pdf-to-jpg/</loc></url>
-  <url><loc>https://toolora.c87pm7jgww.workers.dev/en/percentage-calculator/</loc></url>
-  <url><loc>https://toolora.c87pm7jgww.workers.dev/en/qr-code-generator/</loc></url>
-  <url><loc>https://toolora.c87pm7jgww.workers.dev/en/remove-extra-spaces/</loc></url>
-  <url><loc>https://toolora.c87pm7jgww.workers.dev/en/sign-pdf/</loc></url>
-  <url><loc>https://toolora.c87pm7jgww.workers.dev/en/sort-lines/</loc></url>
-  <url><loc>https://toolora.c87pm7jgww.workers.dev/en/text-compare/</loc></url>
-  <url><loc>https://toolora.c87pm7jgww.workers.dev/en/unit-converter/</loc></url>
-  <url><loc>https://toolora.c87pm7jgww.workers.dev/en/url-encoder/</loc></url>
-  <url><loc>https://toolora.c87pm7jgww.workers.dev/en/uuid-generator/</loc></url>
-  <url><loc>https://toolora.c87pm7jgww.workers.dev/en/webp-converter/</loc></url>
-  <url><loc>https://toolora.c87pm7jgww.workers.dev/en/word-counter/</loc></url>
-  <url><loc>https://toolora.c87pm7jgww.workers.dev/en/xml-formatter/</loc></url>
-  <url><loc>https://toolora.c87pm7jgww.workers.dev/de/audio-to-mp3/</loc></url>
-  <url><loc>https://toolora.c87pm7jgww.workers.dev/de/base64-konverter/</loc></url>
-  <url><loc>https://toolora.c87pm7jgww.workers.dev/de/css-minifier/</loc></url>
-  <url><loc>https://toolora.c87pm7jgww.workers.dev/de/grayscale-image/</loc></url>
-  <url><loc>https://toolora.c87pm7jgww.workers.dev/de/gross-kleinschreibung/</loc></url>
-  <url><loc>https://toolora.c87pm7jgww.workers.dev/de/html-formatter/</loc></url>
-  <url><loc>https://toolora.c87pm7jgww.workers.dev/de/image-compress/</loc></url>
-  <url><loc>https://toolora.c87pm7jgww.workers.dev/de/image-cropper/</loc></url>
-  <url><loc>https://toolora.c87pm7jgww.workers.dev/de/image-resize/</loc></url>
-  <url><loc>https://toolora.c87pm7jgww.workers.dev/de/javascript-formatter/</loc></url>
-  <url><loc>https://toolora.c87pm7jgww.workers.dev/de/jpg-to-pdf/</loc></url>
-  <url><loc>https://toolora.c87pm7jgww.workers.dev/de/json-formatierer/</loc></url>
-  <url><loc>https://toolora.c87pm7jgww.workers.dev/de/password-generator/</loc></url>
-  <url><loc>https://toolora.c87pm7jgww.workers.dev/de/pdf-merge/</loc></url>
-  <url><loc>https://toolora.c87pm7jgww.workers.dev/de/pdf-optimizer/</loc></url>
-  <url><loc>https://toolora.c87pm7jgww.workers.dev/de/pdf-rotator/</loc></url>
-  <url><loc>https://toolora.c87pm7jgww.workers.dev/de/pdf-split/</loc></url>
-  <url><loc>https://toolora.c87pm7jgww.workers.dev/de/pdf-to-jpg/</loc></url>
-  <url><loc>https://toolora.c87pm7jgww.workers.dev/de/percentage-calculator/</loc></url>
-  <url><loc>https://toolora.c87pm7jgww.workers.dev/de/qr-code-generator/</loc></url>
-  <url><loc>https://toolora.c87pm7jgww.workers.dev/de/remove-extra-spaces/</loc></url>
-  <url><loc>https://toolora.c87pm7jgww.workers.dev/de/sign-pdf/</loc></url>
-  <url><loc>https://toolora.c87pm7jgww.workers.dev/de/sort-lines/</loc></url>
-  <url><loc>https://toolora.c87pm7jgww.workers.dev/de/text-compare/</loc></url>
-  <url><loc>https://toolora.c87pm7jgww.workers.dev/de/textzaehler/</loc></url>
-  <url><loc>https://toolora.c87pm7jgww.workers.dev/de/unit-converter/</loc></url>
-  <url><loc>https://toolora.c87pm7jgww.workers.dev/de/url-encoder/</loc></url>
-  <url><loc>https://toolora.c87pm7jgww.workers.dev/de/uuid-generator/</loc></url>
-  <url><loc>https://toolora.c87pm7jgww.workers.dev/de/webp-converter/</loc></url>
-  <url><loc>https://toolora.c87pm7jgww.workers.dev/de/xml-formatter/</loc></url>
+  <url><loc>https://toolora.c87pm7jgww.workers.dev/en/audio-to-mp3/</loc><xhtml:link rel="alternate" hreflang="en" href="https://toolora.c87pm7jgww.workers.dev/en/audio-to-mp3/"/><xhtml:link rel="alternate" hreflang="de" href="https://toolora.c87pm7jgww.workers.dev/de/audio-to-mp3/"/></url>
+  <url><loc>https://toolora.c87pm7jgww.workers.dev/de/audio-to-mp3/</loc><xhtml:link rel="alternate" hreflang="en" href="https://toolora.c87pm7jgww.workers.dev/en/audio-to-mp3/"/><xhtml:link rel="alternate" hreflang="de" href="https://toolora.c87pm7jgww.workers.dev/de/audio-to-mp3/"/></url>
+  <url><loc>https://toolora.c87pm7jgww.workers.dev/en/base64-encoder/</loc><xhtml:link rel="alternate" hreflang="en" href="https://toolora.c87pm7jgww.workers.dev/en/base64-encoder/"/><xhtml:link rel="alternate" hreflang="de" href="https://toolora.c87pm7jgww.workers.dev/de/base64-konverter/"/></url>
+  <url><loc>https://toolora.c87pm7jgww.workers.dev/de/base64-konverter/</loc><xhtml:link rel="alternate" hreflang="en" href="https://toolora.c87pm7jgww.workers.dev/en/base64-encoder/"/><xhtml:link rel="alternate" hreflang="de" href="https://toolora.c87pm7jgww.workers.dev/de/base64-konverter/"/></url>
+  <url><loc>https://toolora.c87pm7jgww.workers.dev/en/case-converter/</loc><xhtml:link rel="alternate" hreflang="en" href="https://toolora.c87pm7jgww.workers.dev/en/case-converter/"/><xhtml:link rel="alternate" hreflang="de" href="https://toolora.c87pm7jgww.workers.dev/de/gross-kleinschreibung/"/></url>
+  <url><loc>https://toolora.c87pm7jgww.workers.dev/de/gross-kleinschreibung/</loc><xhtml:link rel="alternate" hreflang="en" href="https://toolora.c87pm7jgww.workers.dev/en/case-converter/"/><xhtml:link rel="alternate" hreflang="de" href="https://toolora.c87pm7jgww.workers.dev/de/gross-kleinschreibung/"/></url>
+  <url><loc>https://toolora.c87pm7jgww.workers.dev/en/css-minifier/</loc><xhtml:link rel="alternate" hreflang="en" href="https://toolora.c87pm7jgww.workers.dev/en/css-minifier/"/><xhtml:link rel="alternate" hreflang="de" href="https://toolora.c87pm7jgww.workers.dev/de/css-minifier/"/></url>
+  <url><loc>https://toolora.c87pm7jgww.workers.dev/de/css-minifier/</loc><xhtml:link rel="alternate" hreflang="en" href="https://toolora.c87pm7jgww.workers.dev/en/css-minifier/"/><xhtml:link rel="alternate" hreflang="de" href="https://toolora.c87pm7jgww.workers.dev/de/css-minifier/"/></url>
+  <url><loc>https://toolora.c87pm7jgww.workers.dev/en/grayscale-image/</loc><xhtml:link rel="alternate" hreflang="en" href="https://toolora.c87pm7jgww.workers.dev/en/grayscale-image/"/><xhtml:link rel="alternate" hreflang="de" href="https://toolora.c87pm7jgww.workers.dev/de/grayscale-image/"/></url>
+  <url><loc>https://toolora.c87pm7jgww.workers.dev/de/grayscale-image/</loc><xhtml:link rel="alternate" hreflang="en" href="https://toolora.c87pm7jgww.workers.dev/en/grayscale-image/"/><xhtml:link rel="alternate" hreflang="de" href="https://toolora.c87pm7jgww.workers.dev/de/grayscale-image/"/></url>
+  <url><loc>https://toolora.c87pm7jgww.workers.dev/en/html-formatter/</loc><xhtml:link rel="alternate" hreflang="en" href="https://toolora.c87pm7jgww.workers.dev/en/html-formatter/"/><xhtml:link rel="alternate" hreflang="de" href="https://toolora.c87pm7jgww.workers.dev/de/html-formatter/"/></url>
+  <url><loc>https://toolora.c87pm7jgww.workers.dev/de/html-formatter/</loc><xhtml:link rel="alternate" hreflang="en" href="https://toolora.c87pm7jgww.workers.dev/en/html-formatter/"/><xhtml:link rel="alternate" hreflang="de" href="https://toolora.c87pm7jgww.workers.dev/de/html-formatter/"/></url>
+  <url><loc>https://toolora.c87pm7jgww.workers.dev/en/image-compress/</loc><xhtml:link rel="alternate" hreflang="en" href="https://toolora.c87pm7jgww.workers.dev/en/image-compress/"/><xhtml:link rel="alternate" hreflang="de" href="https://toolora.c87pm7jgww.workers.dev/de/image-compress/"/></url>
+  <url><loc>https://toolora.c87pm7jgww.workers.dev/de/image-compress/</loc><xhtml:link rel="alternate" hreflang="en" href="https://toolora.c87pm7jgww.workers.dev/en/image-compress/"/><xhtml:link rel="alternate" hreflang="de" href="https://toolora.c87pm7jgww.workers.dev/de/image-compress/"/></url>
+  <url><loc>https://toolora.c87pm7jgww.workers.dev/en/image-cropper/</loc><xhtml:link rel="alternate" hreflang="en" href="https://toolora.c87pm7jgww.workers.dev/en/image-cropper/"/><xhtml:link rel="alternate" hreflang="de" href="https://toolora.c87pm7jgww.workers.dev/de/image-cropper/"/></url>
+  <url><loc>https://toolora.c87pm7jgww.workers.dev/de/image-cropper/</loc><xhtml:link rel="alternate" hreflang="en" href="https://toolora.c87pm7jgww.workers.dev/en/image-cropper/"/><xhtml:link rel="alternate" hreflang="de" href="https://toolora.c87pm7jgww.workers.dev/de/image-cropper/"/></url>
+  <url><loc>https://toolora.c87pm7jgww.workers.dev/en/image-resize/</loc><xhtml:link rel="alternate" hreflang="en" href="https://toolora.c87pm7jgww.workers.dev/en/image-resize/"/><xhtml:link rel="alternate" hreflang="de" href="https://toolora.c87pm7jgww.workers.dev/de/image-resize/"/></url>
+  <url><loc>https://toolora.c87pm7jgww.workers.dev/de/image-resize/</loc><xhtml:link rel="alternate" hreflang="en" href="https://toolora.c87pm7jgww.workers.dev/en/image-resize/"/><xhtml:link rel="alternate" hreflang="de" href="https://toolora.c87pm7jgww.workers.dev/de/image-resize/"/></url>
+  <url><loc>https://toolora.c87pm7jgww.workers.dev/en/javascript-formatter/</loc><xhtml:link rel="alternate" hreflang="en" href="https://toolora.c87pm7jgww.workers.dev/en/javascript-formatter/"/><xhtml:link rel="alternate" hreflang="de" href="https://toolora.c87pm7jgww.workers.dev/de/javascript-formatter/"/></url>
+  <url><loc>https://toolora.c87pm7jgww.workers.dev/de/javascript-formatter/</loc><xhtml:link rel="alternate" hreflang="en" href="https://toolora.c87pm7jgww.workers.dev/en/javascript-formatter/"/><xhtml:link rel="alternate" hreflang="de" href="https://toolora.c87pm7jgww.workers.dev/de/javascript-formatter/"/></url>
+  <url><loc>https://toolora.c87pm7jgww.workers.dev/en/jpg-to-pdf/</loc><xhtml:link rel="alternate" hreflang="en" href="https://toolora.c87pm7jgww.workers.dev/en/jpg-to-pdf/"/><xhtml:link rel="alternate" hreflang="de" href="https://toolora.c87pm7jgww.workers.dev/de/jpg-to-pdf/"/></url>
+  <url><loc>https://toolora.c87pm7jgww.workers.dev/de/jpg-to-pdf/</loc><xhtml:link rel="alternate" hreflang="en" href="https://toolora.c87pm7jgww.workers.dev/en/jpg-to-pdf/"/><xhtml:link rel="alternate" hreflang="de" href="https://toolora.c87pm7jgww.workers.dev/de/jpg-to-pdf/"/></url>
+  <url><loc>https://toolora.c87pm7jgww.workers.dev/en/json-formatter/</loc><xhtml:link rel="alternate" hreflang="en" href="https://toolora.c87pm7jgww.workers.dev/en/json-formatter/"/><xhtml:link rel="alternate" hreflang="de" href="https://toolora.c87pm7jgww.workers.dev/de/json-formatierer/"/></url>
+  <url><loc>https://toolora.c87pm7jgww.workers.dev/de/json-formatierer/</loc><xhtml:link rel="alternate" hreflang="en" href="https://toolora.c87pm7jgww.workers.dev/en/json-formatter/"/><xhtml:link rel="alternate" hreflang="de" href="https://toolora.c87pm7jgww.workers.dev/de/json-formatierer/"/></url>
+  <url><loc>https://toolora.c87pm7jgww.workers.dev/en/password-generator/</loc><xhtml:link rel="alternate" hreflang="en" href="https://toolora.c87pm7jgww.workers.dev/en/password-generator/"/><xhtml:link rel="alternate" hreflang="de" href="https://toolora.c87pm7jgww.workers.dev/de/password-generator/"/></url>
+  <url><loc>https://toolora.c87pm7jgww.workers.dev/de/password-generator/</loc><xhtml:link rel="alternate" hreflang="en" href="https://toolora.c87pm7jgww.workers.dev/en/password-generator/"/><xhtml:link rel="alternate" hreflang="de" href="https://toolora.c87pm7jgww.workers.dev/de/password-generator/"/></url>
+  <url><loc>https://toolora.c87pm7jgww.workers.dev/en/pdf-merge/</loc><xhtml:link rel="alternate" hreflang="en" href="https://toolora.c87pm7jgww.workers.dev/en/pdf-merge/"/><xhtml:link rel="alternate" hreflang="de" href="https://toolora.c87pm7jgww.workers.dev/de/pdf-merge/"/></url>
+  <url><loc>https://toolora.c87pm7jgww.workers.dev/de/pdf-merge/</loc><xhtml:link rel="alternate" hreflang="en" href="https://toolora.c87pm7jgww.workers.dev/en/pdf-merge/"/><xhtml:link rel="alternate" hreflang="de" href="https://toolora.c87pm7jgww.workers.dev/de/pdf-merge/"/></url>
+  <url><loc>https://toolora.c87pm7jgww.workers.dev/en/pdf-optimizer/</loc><xhtml:link rel="alternate" hreflang="en" href="https://toolora.c87pm7jgww.workers.dev/en/pdf-optimizer/"/><xhtml:link rel="alternate" hreflang="de" href="https://toolora.c87pm7jgww.workers.dev/de/pdf-optimizer/"/></url>
+  <url><loc>https://toolora.c87pm7jgww.workers.dev/de/pdf-optimizer/</loc><xhtml:link rel="alternate" hreflang="en" href="https://toolora.c87pm7jgww.workers.dev/en/pdf-optimizer/"/><xhtml:link rel="alternate" hreflang="de" href="https://toolora.c87pm7jgww.workers.dev/de/pdf-optimizer/"/></url>
+  <url><loc>https://toolora.c87pm7jgww.workers.dev/en/pdf-rotator/</loc><xhtml:link rel="alternate" hreflang="en" href="https://toolora.c87pm7jgww.workers.dev/en/pdf-rotator/"/><xhtml:link rel="alternate" hreflang="de" href="https://toolora.c87pm7jgww.workers.dev/de/pdf-rotator/"/></url>
+  <url><loc>https://toolora.c87pm7jgww.workers.dev/de/pdf-rotator/</loc><xhtml:link rel="alternate" hreflang="en" href="https://toolora.c87pm7jgww.workers.dev/en/pdf-rotator/"/><xhtml:link rel="alternate" hreflang="de" href="https://toolora.c87pm7jgww.workers.dev/de/pdf-rotator/"/></url>
+  <url><loc>https://toolora.c87pm7jgww.workers.dev/en/pdf-split/</loc><xhtml:link rel="alternate" hreflang="en" href="https://toolora.c87pm7jgww.workers.dev/en/pdf-split/"/><xhtml:link rel="alternate" hreflang="de" href="https://toolora.c87pm7jgww.workers.dev/de/pdf-split/"/></url>
+  <url><loc>https://toolora.c87pm7jgww.workers.dev/de/pdf-split/</loc><xhtml:link rel="alternate" hreflang="en" href="https://toolora.c87pm7jgww.workers.dev/en/pdf-split/"/><xhtml:link rel="alternate" hreflang="de" href="https://toolora.c87pm7jgww.workers.dev/de/pdf-split/"/></url>
+  <url><loc>https://toolora.c87pm7jgww.workers.dev/en/pdf-to-jpg/</loc><xhtml:link rel="alternate" hreflang="en" href="https://toolora.c87pm7jgww.workers.dev/en/pdf-to-jpg/"/><xhtml:link rel="alternate" hreflang="de" href="https://toolora.c87pm7jgww.workers.dev/de/pdf-to-jpg/"/></url>
+  <url><loc>https://toolora.c87pm7jgww.workers.dev/de/pdf-to-jpg/</loc><xhtml:link rel="alternate" hreflang="en" href="https://toolora.c87pm7jgww.workers.dev/en/pdf-to-jpg/"/><xhtml:link rel="alternate" hreflang="de" href="https://toolora.c87pm7jgww.workers.dev/de/pdf-to-jpg/"/></url>
+  <url><loc>https://toolora.c87pm7jgww.workers.dev/en/percentage-calculator/</loc><xhtml:link rel="alternate" hreflang="en" href="https://toolora.c87pm7jgww.workers.dev/en/percentage-calculator/"/><xhtml:link rel="alternate" hreflang="de" href="https://toolora.c87pm7jgww.workers.dev/de/percentage-calculator/"/></url>
+  <url><loc>https://toolora.c87pm7jgww.workers.dev/de/percentage-calculator/</loc><xhtml:link rel="alternate" hreflang="en" href="https://toolora.c87pm7jgww.workers.dev/en/percentage-calculator/"/><xhtml:link rel="alternate" hreflang="de" href="https://toolora.c87pm7jgww.workers.dev/de/percentage-calculator/"/></url>
+  <url><loc>https://toolora.c87pm7jgww.workers.dev/en/qr-code-generator/</loc><xhtml:link rel="alternate" hreflang="en" href="https://toolora.c87pm7jgww.workers.dev/en/qr-code-generator/"/><xhtml:link rel="alternate" hreflang="de" href="https://toolora.c87pm7jgww.workers.dev/de/qr-code-generator/"/></url>
+  <url><loc>https://toolora.c87pm7jgww.workers.dev/de/qr-code-generator/</loc><xhtml:link rel="alternate" hreflang="en" href="https://toolora.c87pm7jgww.workers.dev/en/qr-code-generator/"/><xhtml:link rel="alternate" hreflang="de" href="https://toolora.c87pm7jgww.workers.dev/de/qr-code-generator/"/></url>
+  <url><loc>https://toolora.c87pm7jgww.workers.dev/en/remove-extra-spaces/</loc><xhtml:link rel="alternate" hreflang="en" href="https://toolora.c87pm7jgww.workers.dev/en/remove-extra-spaces/"/><xhtml:link rel="alternate" hreflang="de" href="https://toolora.c87pm7jgww.workers.dev/de/remove-extra-spaces/"/></url>
+  <url><loc>https://toolora.c87pm7jgww.workers.dev/de/remove-extra-spaces/</loc><xhtml:link rel="alternate" hreflang="en" href="https://toolora.c87pm7jgww.workers.dev/en/remove-extra-spaces/"/><xhtml:link rel="alternate" hreflang="de" href="https://toolora.c87pm7jgww.workers.dev/de/remove-extra-spaces/"/></url>
+  <url><loc>https://toolora.c87pm7jgww.workers.dev/en/sign-pdf/</loc><xhtml:link rel="alternate" hreflang="en" href="https://toolora.c87pm7jgww.workers.dev/en/sign-pdf/"/><xhtml:link rel="alternate" hreflang="de" href="https://toolora.c87pm7jgww.workers.dev/de/sign-pdf/"/></url>
+  <url><loc>https://toolora.c87pm7jgww.workers.dev/de/sign-pdf/</loc><xhtml:link rel="alternate" hreflang="en" href="https://toolora.c87pm7jgww.workers.dev/en/sign-pdf/"/><xhtml:link rel="alternate" hreflang="de" href="https://toolora.c87pm7jgww.workers.dev/de/sign-pdf/"/></url>
+  <url><loc>https://toolora.c87pm7jgww.workers.dev/en/sort-lines/</loc><xhtml:link rel="alternate" hreflang="en" href="https://toolora.c87pm7jgww.workers.dev/en/sort-lines/"/><xhtml:link rel="alternate" hreflang="de" href="https://toolora.c87pm7jgww.workers.dev/de/sort-lines/"/></url>
+  <url><loc>https://toolora.c87pm7jgww.workers.dev/de/sort-lines/</loc><xhtml:link rel="alternate" hreflang="en" href="https://toolora.c87pm7jgww.workers.dev/en/sort-lines/"/><xhtml:link rel="alternate" hreflang="de" href="https://toolora.c87pm7jgww.workers.dev/de/sort-lines/"/></url>
+  <url><loc>https://toolora.c87pm7jgww.workers.dev/en/text-compare/</loc><xhtml:link rel="alternate" hreflang="en" href="https://toolora.c87pm7jgww.workers.dev/en/text-compare/"/><xhtml:link rel="alternate" hreflang="de" href="https://toolora.c87pm7jgww.workers.dev/de/text-compare/"/></url>
+  <url><loc>https://toolora.c87pm7jgww.workers.dev/de/text-compare/</loc><xhtml:link rel="alternate" hreflang="en" href="https://toolora.c87pm7jgww.workers.dev/en/text-compare/"/><xhtml:link rel="alternate" hreflang="de" href="https://toolora.c87pm7jgww.workers.dev/de/text-compare/"/></url>
+  <url><loc>https://toolora.c87pm7jgww.workers.dev/en/unit-converter/</loc><xhtml:link rel="alternate" hreflang="en" href="https://toolora.c87pm7jgww.workers.dev/en/unit-converter/"/><xhtml:link rel="alternate" hreflang="de" href="https://toolora.c87pm7jgww.workers.dev/de/unit-converter/"/></url>
+  <url><loc>https://toolora.c87pm7jgww.workers.dev/de/unit-converter/</loc><xhtml:link rel="alternate" hreflang="en" href="https://toolora.c87pm7jgww.workers.dev/en/unit-converter/"/><xhtml:link rel="alternate" hreflang="de" href="https://toolora.c87pm7jgww.workers.dev/de/unit-converter/"/></url>
+  <url><loc>https://toolora.c87pm7jgww.workers.dev/en/url-encoder/</loc><xhtml:link rel="alternate" hreflang="en" href="https://toolora.c87pm7jgww.workers.dev/en/url-encoder/"/><xhtml:link rel="alternate" hreflang="de" href="https://toolora.c87pm7jgww.workers.dev/de/url-encoder/"/></url>
+  <url><loc>https://toolora.c87pm7jgww.workers.dev/de/url-encoder/</loc><xhtml:link rel="alternate" hreflang="en" href="https://toolora.c87pm7jgww.workers.dev/en/url-encoder/"/><xhtml:link rel="alternate" hreflang="de" href="https://toolora.c87pm7jgww.workers.dev/de/url-encoder/"/></url>
+  <url><loc>https://toolora.c87pm7jgww.workers.dev/en/uuid-generator/</loc><xhtml:link rel="alternate" hreflang="en" href="https://toolora.c87pm7jgww.workers.dev/en/uuid-generator/"/><xhtml:link rel="alternate" hreflang="de" href="https://toolora.c87pm7jgww.workers.dev/de/uuid-generator/"/></url>
+  <url><loc>https://toolora.c87pm7jgww.workers.dev/de/uuid-generator/</loc><xhtml:link rel="alternate" hreflang="en" href="https://toolora.c87pm7jgww.workers.dev/en/uuid-generator/"/><xhtml:link rel="alternate" hreflang="de" href="https://toolora.c87pm7jgww.workers.dev/de/uuid-generator/"/></url>
+  <url><loc>https://toolora.c87pm7jgww.workers.dev/en/webp-converter/</loc><xhtml:link rel="alternate" hreflang="en" href="https://toolora.c87pm7jgww.workers.dev/en/webp-converter/"/><xhtml:link rel="alternate" hreflang="de" href="https://toolora.c87pm7jgww.workers.dev/de/webp-converter/"/></url>
+  <url><loc>https://toolora.c87pm7jgww.workers.dev/de/webp-converter/</loc><xhtml:link rel="alternate" hreflang="en" href="https://toolora.c87pm7jgww.workers.dev/en/webp-converter/"/><xhtml:link rel="alternate" hreflang="de" href="https://toolora.c87pm7jgww.workers.dev/de/webp-converter/"/></url>
+  <url><loc>https://toolora.c87pm7jgww.workers.dev/en/word-counter/</loc><xhtml:link rel="alternate" hreflang="en" href="https://toolora.c87pm7jgww.workers.dev/en/word-counter/"/><xhtml:link rel="alternate" hreflang="de" href="https://toolora.c87pm7jgww.workers.dev/de/textzaehler/"/></url>
+  <url><loc>https://toolora.c87pm7jgww.workers.dev/de/textzaehler/</loc><xhtml:link rel="alternate" hreflang="en" href="https://toolora.c87pm7jgww.workers.dev/en/word-counter/"/><xhtml:link rel="alternate" hreflang="de" href="https://toolora.c87pm7jgww.workers.dev/de/textzaehler/"/></url>
+  <url><loc>https://toolora.c87pm7jgww.workers.dev/en/xml-formatter/</loc><xhtml:link rel="alternate" hreflang="en" href="https://toolora.c87pm7jgww.workers.dev/en/xml-formatter/"/><xhtml:link rel="alternate" hreflang="de" href="https://toolora.c87pm7jgww.workers.dev/de/xml-formatter/"/></url>
+  <url><loc>https://toolora.c87pm7jgww.workers.dev/de/xml-formatter/</loc><xhtml:link rel="alternate" hreflang="en" href="https://toolora.c87pm7jgww.workers.dev/en/xml-formatter/"/><xhtml:link rel="alternate" hreflang="de" href="https://toolora.c87pm7jgww.workers.dev/de/xml-formatter/"/></url>
 </urlset>
