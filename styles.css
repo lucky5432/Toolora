@@ -82,3 +82,24 @@ input::placeholder,textarea::placeholder{color:#aab6d2;opacity:1}
 
 /* Toolora privacy controls */
 #toolora-privacy-settings{background:none;border:0;color:#72ddff;text-decoration:underline;cursor:pointer;font:inherit;padding:0}
+
+/* Compact, single language selector in the mobile header */
+.header{min-width:0}
+.header nav{flex:0 0 auto}
+.language-picker{display:block;margin:0;flex:0 0 auto}
+.language-picker select{max-width:132px;min-width:0;cursor:pointer}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media(max-width:760px){
+  .header{gap:9px;padding:0 12px;justify-content:space-between}
+  .header .logo{font-size:21px;letter-spacing:-1px;flex:0 0 auto}
+  .header nav{gap:10px;margin:0;white-space:nowrap}
+  .header nav a{font-size:12px}
+  .language-picker select{width:96px;max-width:96px;padding:8px 5px;font-size:11px}
+}
+@media(max-width:360px){
+  .header{gap:6px;padding:0 8px}
+  .header .logo{font-size:19px}
+  .header nav{gap:7px}
+  .header nav a{font-size:11px}
+  .language-picker select{width:88px;max-width:88px;font-size:10px}
+}
