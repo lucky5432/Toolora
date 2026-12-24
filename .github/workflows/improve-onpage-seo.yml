@@ -1,0 +1,33 @@
+name: Improve on-page SEO
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/scripts/improve-onpage-seo.mjs"
+      - ".github/workflows/improve-onpage-seo.yml"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  improve:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Add relevant internal links and structured data
+        run: node .github/scripts/improve-onpage-seo.mjs
+      - name: Commit SEO improvements
+        run: |
+          if [[ -n "$(git status --porcelain)" ]]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add en de fr es it pt nl tr
+            git commit -m "SEO: add related tools and structured data"
+            git push origin main
+          else
+            echo "No on-page SEO changes needed."
+          fi
