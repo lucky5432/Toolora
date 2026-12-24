@@ -64,7 +64,9 @@
     if(window.matchMedia('(max-width:760px)').matches)setTimeout(()=>workspace.scrollIntoView({behavior:'smooth',block:'start'}),80);
   }
   function save(blob,name){const a=document.getElementById('x-download');a.href=URL.createObjectURL(blob);a.download=name;a.textContent='Download '+name;a.hidden=false;}
-  async function lib(){if(!window.PDFLib)await new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js';s.onload=ok;s.onerror=no;document.head.appendChild(s);});return window.PDFLib;}
+  async function loadExternal(src,test){if(test())return;await new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=()=>test()?ok():no(new Error('A required formatting library did not load correctly.'));s.onerror=()=>no(new Error('Could not load a required library. Check your connection and try again.'));document.head.appendChild(s);});}
+  async function lib(){await loadExternal('https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js',()=>!!window.PDFLib);return window.PDFLib;}
+  async function formatJavaScript(source){await loadExternal('https://cdn.jsdelivr.net/npm/prettier@3.3.3/standalone.js',()=>!!window.prettier);await loadExternal('https://cdn.jsdelivr.net/npm/prettier@3.3.3/plugins/babel.js',()=>!!window.prettierPlugins?.babel);await loadExternal('https://cdn.jsdelivr.net/npm/prettier@3.3.3/plugins/estree.js',()=>!!window.prettierPlugins?.estree);return await window.prettier.format(source,{parser:'babel',plugins:[window.prettierPlugins.babel,window.prettierPlugins.estree],semi:true,singleQuote:true});}
   async function run(id){
     const status=document.getElementById('x-status'),out=document.getElementById('x-output'),v=document.getElementById('x-text')?.value||'';
     status.textContent='Processing…';out.textContent='';
@@ -153,8 +155,8 @@
       if(id==='sort-lines')result=v.split(/\r?\n/).sort((a,b)=>a.localeCompare(b)).join('\n');
       if(id==='html-format'||id==='xml-format'){const doc=new DOMParser().parseFromString(v,id==='xml-format'?'application/xml':'text/html');if(id==='xml-format'&&doc.querySelector('parsererror'))throw Error('Invalid XML. Please check the document syntax.');if(id==='html-format'){const serializer=new XMLSerializer();result='<!doctype html>\n'+serializer.serializeToString(doc.documentElement);}else result=new XMLSerializer().serializeToString(doc).replace(/></g,'>\n<');}
       if(id==='css-minify')result=v.replace(/\/\*[\s\S]*?\*\//g,'').replace(/\s+/g,' ').replace(/\s*([{}:;,])\s*/g,'$1').trim();
-      if(id==='js-format')throw Error('A safe JavaScript formatter is not yet available. Use a dedicated formatter; this tool will not rewrite code with unsafe text substitutions.');
-      if(id==='text-compare'){const a=document.getElementById('x-a').value,b=document.getElementById('x-b').value;result=a===b?'The texts are identical.':'The texts are different.';}
+      if(id==='js-format')result=await formatJavaScript(v);
+      if(id==='text-compare'){const a=document.getElementById('x-a').value,b=document.getElementById('x-b').value;if(a===b)result='The texts are identical.';else{const aa=a.split(/\\r?\\n/),bb=b.split(/\\r?\\n/),n=Math.max(aa.length,bb.length),lines=[];for(let i=0;i<n;i++){if(aa[i]===bb[i]){if(aa[i]!==undefined)lines.push('  '+aa[i]);}else{if(aa[i]!==undefined)lines.push('- '+aa[i]);if(bb[i]!==undefined)lines.push('+ '+bb[i]);}}result='Differences (- original, + new):\\n'+lines.join('\\n');}}
       if(id==='percent-calc'){const p=Number(document.getElementById('x-a').value),n=Number(document.getElementById('x-b').value);if(!Number.isFinite(p)||!Number.isFinite(n))throw Error('Enter valid numbers.');result=String(p/100*n);}
       if(id==='unit-convert'){const n=Number(document.getElementById('x-a').value);if(!Number.isFinite(n))throw Error('Enter a valid number.');const u=document.getElementById('x-unit').value,fn={'km-mi':x=>x*.621371,'mi-km':x=>x/0.621371,'kg-lb':x=>x*2.20462,'lb-kg':x=>x/2.20462,'c-f':x=>x*9/5+32,'f-c':x=>(x-32)*5/9}[u];if(!fn)throw Error('Unsupported conversion.');result=String(Number(fn(n).toFixed(6)));}
       out.textContent=result;status.textContent='Done.';
