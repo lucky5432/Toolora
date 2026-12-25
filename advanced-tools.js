@@ -85,17 +85,29 @@
       if(active==='pdf-merge'||active==='pdf-split'){
         await loadScript('https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js',()=>!!window.PDFLib);
         const PDFDocument=window.PDFLib.PDFDocument;
+        const readPdf=async f=>{
+          if(!f||!f.size)throw Error('Choose a non-empty PDF file.');
+          if(f.size>100*1024*1024)throw Error('Each PDF file must be 100 MB or smaller.');
+          const data=await f.arrayBuffer();
+          if(new TextDecoder().decode(data.slice(0,5))!=='%PDF-')throw Error(f.name+' does not appear to be a valid PDF.');
+          const doc=await PDFDocument.load(data);
+          if(!doc.getPageCount())throw Error(f.name+' does not contain any pages.');
+          return doc;
+        };
         if(active==='pdf-merge'){
           const files=[...$('#files',panel).files];if(files.length<2)throw Error('Select at least two PDF files.');
+          if(files.reduce((sum,f)=>sum+f.size,0)>200*1024*1024)throw Error('The combined PDF input size must not exceed 200 MB.');
           const merged=await PDFDocument.create();
-          for(const f of files){const src=await PDFDocument.load(await f.arrayBuffer());const pages=await merged.copyPages(src,src.getPageIndices());pages.forEach(p=>merged.addPage(p));}
-          download(new Blob([await merged.save()],{type:'application/pdf'}),'toolora-merged.pdf');
+          for(const f of files){const src=await readPdf(f);const pages=await merged.copyPages(src,src.getPageIndices());pages.forEach(p=>merged.addPage(p));}
+          const bytes=await merged.save();if(!bytes.length)throw Error('The merged PDF could not be created.');
+          download(new Blob([bytes],{type:'application/pdf'}),'toolora-merged.pdf');
         }else{
           const f=$('#file',panel).files[0];if(!f)throw Error('Choose a PDF file.');
-          const src=await PDFDocument.load(await f.arrayBuffer());const count=src.getPageCount(),first=Number($('#first',panel).value),last=Number($('#last',panel).value);
-          if(first<1||last<first||last>count)throw Error('Enter a valid page range. This PDF has '+count+' pages.');
+          const src=await readPdf(f),count=src.getPageCount(),first=Number($('#first',panel).value),last=Number($('#last',panel).value);
+          if(!Number.isInteger(first)||!Number.isInteger(last)||first<1||last<first||last>count)throw Error('Enter a valid whole-number page range. This PDF has '+count+' pages.');
           const out=await PDFDocument.create();const pages=await out.copyPages(src,Array.from({length:last-first+1},(_,i)=>first-1+i));pages.forEach(p=>out.addPage(p));
-          download(new Blob([await out.save()],{type:'application/pdf'}),'toolora-pages-'+first+'-'+last+'.pdf');
+          const bytes=await out.save();if(!bytes.length)throw Error('The split PDF could not be created.');
+          download(new Blob([bytes],{type:'application/pdf'}),'toolora-pages-'+first+'-'+last+'.pdf');
         }
       }
       if(active==='image-compress'||active==='image-resize'){
