@@ -270,13 +270,31 @@
         save(new Blob([bytes],{type:'application/pdf'}),'toolora-images.pdf');status.textContent='Done. '+files.length+' image(s) added to the PDF.';return;
       }
       if(['webp-convert','image-gray','image-crop'].includes(id)){
-        const f=document.getElementById('x-file').files[0];if(!f)throw Error('Choose an image.');if(f.size>40*1024*1024)throw Error('Maximum image size is 40 MB.');
-        const img=new Image(),url=URL.createObjectURL(f);try{await new Promise((ok,no)=>{img.onload=ok;img.onerror=()=>no(new Error('Could not read this image file.'));img.src=url;});}catch(err){URL.revokeObjectURL(url);throw err;}
-        const c=document.createElement('canvas'),ctx=c.getContext('2d');let sx=0,sy=0,sw=img.width,sh=img.height;
-        if(id==='image-crop'){const left=Number(document.getElementById('x-left').value),top=Number(document.getElementById('x-top').value),width=Number(document.getElementById('x-width').value),height=Number(document.getElementById('x-height').value);if(![left,top,width,height].every(Number.isFinite)||left<0||top<0||width<=0||height<=0||left+width>100||top+height>100)throw Error('Crop values must form a valid area within the image.');sx=img.width*left/100;sy=img.height*top/100;sw=img.width*width/100;sh=img.height*height/100;}
-        c.width=sw;c.height=sh;ctx.drawImage(img,sx,sy,sw,sh,0,0,sw,sh);
-        if(id==='image-gray'){const data=ctx.getImageData(0,0,c.width,c.height);for(let i=0;i<data.data.length;i+=4){const y=.299*data.data[i]+.587*data.data[i+1]+.114*data.data[i+2];data.data[i]=data.data[i+1]=data.data[i+2]=y;}ctx.putImageData(data,0,0);}
-        const type=id==='webp-convert'?'image/webp':'image/png',blob=await new Promise(ok=>c.toBlob(ok,type,.9));if(!blob)throw Error('The browser could not create the output image.');save(blob,'toolora-image.'+(type==='image/webp'?'webp':'png'));URL.revokeObjectURL(url);status.textContent='Done.';return;
+        const f=document.getElementById('x-file').files[0];if(!f)throw Error('Choose an image.');
+        if(!f.size)throw Error('The selected image is empty.');
+        if(f.size>40*1024*1024)throw Error('Maximum image size is 40 MB.');
+        if(!/^image\/(jpeg|png|webp|gif|bmp|avif)$/i.test(f.type||''))throw Error('Choose a supported image file (JPEG, PNG, WebP, GIF, BMP or AVIF).');
+        const img=new Image(),url=URL.createObjectURL(f),c=document.createElement('canvas');
+        try{
+          await new Promise((ok,no)=>{img.onload=ok;img.onerror=()=>no(new Error('Could not read this image file.'));img.src=url;});
+          if(!img.naturalWidth||!img.naturalHeight)throw Error('The image has invalid dimensions.');
+          let sx=0,sy=0,sw=img.naturalWidth,sh=img.naturalHeight;
+          if(id==='image-crop'){
+            const left=Number(document.getElementById('x-left').value),top=Number(document.getElementById('x-top').value),width=Number(document.getElementById('x-width').value),height=Number(document.getElementById('x-height').value);
+            if(![left,top,width,height].every(Number.isFinite)||left<0||top<0||width<=0||height<=0||left+width>100||top+height>100)throw Error('Crop values must form a valid area within the image.');
+            sx=img.naturalWidth*left/100;sy=img.naturalHeight*top/100;sw=img.naturalWidth*width/100;sh=img.naturalHeight*height/100;
+          }
+          const outW=Math.max(1,Math.round(sw)),outH=Math.max(1,Math.round(sh));
+          if(outW*outH>40000000)throw Error('The output image would be too large to process safely (maximum 40 megapixels).');
+          c.width=outW;c.height=outH;const ctx=c.getContext('2d');if(!ctx)throw Error('Could not create an image canvas.');
+          ctx.drawImage(img,sx,sy,sw,sh,0,0,outW,outH);
+          if(id==='image-gray'){const data=ctx.getImageData(0,0,c.width,c.height);for(let i=0;i<data.data.length;i+=4){const y=.299*data.data[i]+.587*data.data[i+1]+.114*data.data[i+2];data.data[i]=data.data[i+1]=data.data[i+2]=y;}ctx.putImageData(data,0,0);}
+          const type=id==='webp-convert'?'image/webp':'image/png',blob=await new Promise(ok=>c.toBlob(ok,type,.9));
+          if(!blob)throw Error('The browser could not create the output image.');
+          if(blob.type!==type)throw Error('WebP export is not supported by this browser. Try another browser or image format.');
+          save(blob,'toolora-image.'+(type==='image/webp'?'webp':'png'));status.textContent='Done.';
+        }finally{c.width=0;c.height=0;img.src='';URL.revokeObjectURL(url);}
+        return;
       }
       let result='';
       if(id==='word-count'){const words=v.trim()?v.trim().split(/\s+/).length:0;result='Words: '+words+'\nCharacters: '+v.length+'\nCharacters without spaces: '+v.replace(/\s/g,'').length;}
