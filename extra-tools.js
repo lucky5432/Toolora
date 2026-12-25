@@ -258,9 +258,16 @@
       }
       if(id==='jpg-to-pdf'){
         const files=[...document.getElementById('x-file').files];if(!files.length)throw Error('Choose one or more images.');
-        if(files.some(f=>f.size>40*1024*1024))throw Error('Each image must be 40 MB or smaller.');const {PDFDocument}=await lib(),pdf=await PDFDocument.create();
-        for(const f of files){const bytes=await f.arrayBuffer();let img;if(f.type==='image/png')img=await pdf.embedPng(bytes);else if(['image/jpeg','image/jpg'].includes(f.type))img=await pdf.embedJpg(bytes);else throw Error('Use JPG or PNG images.');const page=pdf.addPage([img.width,img.height]);page.drawImage(img,{x:0,y:0,width:img.width,height:img.height});}
-        save(new Blob([await pdf.save()],{type:'application/pdf'}),'toolora-images.pdf');status.textContent='Done.';return;
+        if(files.some(f=>!f.size||f.size>40*1024*1024))throw Error('Each image must be non-empty and 40 MB or smaller.');
+        if(files.reduce((sum,f)=>sum+f.size,0)>100*1024*1024)throw Error('The combined image size must not exceed 100 MB.');
+        const {PDFDocument}=await lib(),pdf=await PDFDocument.create();
+        for(const f of files){
+          const bytes=await f.arrayBuffer(),view=new Uint8Array(bytes),isPng=view.length>=8&&view[0]===137&&view[1]===80&&view[2]===78&&view[3]===71&&view[4]===13&&view[5]===10&&view[6]===26&&view[7]===10,isJpg=view.length>=3&&view[0]===255&&view[1]===216&&view[2]===255;
+          let img;if(isPng)img=await pdf.embedPng(bytes);else if(isJpg)img=await pdf.embedJpg(bytes);else throw Error(f.name+' is not a valid JPG or PNG image.');
+          const page=pdf.addPage([img.width,img.height]);page.drawImage(img,{x:0,y:0,width:img.width,height:img.height});
+        }
+        const bytes=await pdf.save();if(!bytes.length)throw Error('The PDF could not be created.');
+        save(new Blob([bytes],{type:'application/pdf'}),'toolora-images.pdf');status.textContent='Done. '+files.length+' image(s) added to the PDF.';return;
       }
       if(['webp-convert','image-gray','image-crop'].includes(id)){
         const f=document.getElementById('x-file').files[0];if(!f)throw Error('Choose an image.');if(f.size>40*1024*1024)throw Error('Maximum image size is 40 MB.');
