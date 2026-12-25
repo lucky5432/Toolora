@@ -21,38 +21,37 @@
   workspace.insertAdjacentElement('afterend', section);
 
   function updateLanguage() {
-    const lang = (document.documentElement.lang || 'en').toLowerCase().split('-')[0];
+    const picker = document.getElementById('language');
+    const lang = ((picker && picker.value) || document.documentElement.lang || 'en').toLowerCase().split('-')[0];
     const t = translations[lang] || translations.en;
     section.querySelector('#toolora-support-title').textContent = t[0];
     section.querySelector('#toolora-support-copy').textContent = t[1];
     section.querySelector('#toolora-support-link').textContent = t[2];
   }
-  updateLanguage();
-  document.querySelector('#language')?.addEventListener('change', updateLanguage);
 
   function showSupport() {
     section.hidden = false;
     updateLanguage();
   }
 
-  const successWords = /^(done\.?|updated\.?|copied to clipboard\.?|conversion complete\b|\d+ page\(s\) converted\b|optimized pdf\b|the re-saved pdf\b|this is already an mp3\b|download is ready\b|download your mp3\b|download your pdf\b)/i;
-  function observeStatus(el) {
-    if (!el || el.dataset.supportObserved === '1') return;
-    el.dataset.supportObserved = '1';
-    const check = () => {
-      const value = (el.textContent || '').trim();
-      if (successWords.test(value) && !/invalid|error|failed|could not|unavailable|processing/i.test(value)) showSupport();
-    };
-    new MutationObserver(check).observe(el, { childList: true, characterData: true, subtree: true });
-    check();
-  }
+  updateLanguage();
+  document.getElementById('language')?.addEventListener('change', updateLanguage);
 
-  observeStatus(document.getElementById('message'));
-  const dynamicObserver = new MutationObserver(() => {
-    observeStatus(document.getElementById('advanced-status'));
-    observeStatus(document.getElementById('x-status'));
+  // Show the support prompt after a visitor actually interacts with a tool.
+  // Delegation also covers tool panels and controls added dynamically later.
+  ['click', 'input', 'change'].forEach(eventName => {
+    workspace.addEventListener(eventName, event => {
+      const control = event.target.closest('button, input, textarea, select');
+      if (!control || control.disabled) return;
+      if (control.matches('button, input[type="file"], input[type="checkbox"], input[type="radio"], select, textarea, input:not([type])')) {
+        showSupport();
+      } else if (eventName === 'input' && control.matches('input[type="text"], input[type="number"], input[type="url"], input[type="email"]')) {
+        showSupport();
+      }
+    }, true);
   });
-  dynamicObserver.observe(workspace, { childList: true, subtree: true });
-  observeStatus(document.getElementById('advanced-status'));
-  observeStatus(document.getElementById('x-status'));
+
+  // Keep the prompt visible and localized if the site language is changed later.
+  const languageObserver = new MutationObserver(updateLanguage);
+  languageObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
 })();
