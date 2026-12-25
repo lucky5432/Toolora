@@ -140,20 +140,42 @@
         if(!/^https?:\/\//i.test(raw))throw Error('Enter a valid direct http(s) audio URL.');
         const u=new URL(raw);if(u.username||u.password)throw Error('URLs containing login credentials are not supported.');
         status.textContent='Downloading audio…';
-        const response=await fetch(u.href,{mode:'cors'});if(!response.ok)throw Error('The audio server returned HTTP '+response.status+'.');
-        const type=(response.headers.get('content-type')||'').toLowerCase();
-        const source=await response.blob();if(source.size>50*1024*1024)throw Error('Maximum audio file size is 50 MB.');
-        if(!type.startsWith('audio/')&&!/\.(mp3|wav|ogg|oga|m4a|aac|flac)(?:$|[?#])/i.test(u.href))throw Error('The URL does not appear to point to an audio file.');
-        if(type.includes('audio/mpeg')||/\.mp3(?:$|[?#])/i.test(u.href)){
-          save(new Blob([source],{type:'audio/mpeg'}),'toolora-audio.mp3');status.textContent='This is already an MP3. Download is ready.';return;
+        const response=await fetch(u.href,{mode:'cors'});
+        if(!response.ok)throw Error('The audio server returned HTTP '+response.status+'.');
+        const type=(response.headers.get('content-type')||'').split(';')[0].trim().toLowerCase();
+        const ext=/\.(mp3|wav|ogg|oga|m4a|aac|flac)(?:$|[?#])/i.test(u.href);
+        if(type==='text/html'||type==='application/json'||type.startsWith('text/'))throw Error('The URL returned a webpage or text file, not audio.');
+        if(!type.startsWith('audio/')&&!(type==='application/octet-stream'&&ext)&&!(!type&&ext))throw Error('The URL does not appear to point to an audio file.');
+        const maxBytes=50*1024*1024,declared=Number(response.headers.get('content-length')||0);
+        if(declared>maxBytes)throw Error('Maximum audio file size is 50 MB.');
+        let source;
+        if(response.body?.getReader){
+          const reader=response.body.getReader(),chunks=[];let total=0;
+          try{
+            while(true){
+              const part=await reader.read();if(part.done)break;
+              total+=part.value.byteLength;
+              if(total>maxBytes){await reader.cancel();throw Error('Maximum audio file size is 50 MB.');}
+              chunks.push(part.value);
+            }
+          }catch(err){try{await reader.cancel();}catch(_){}throw err;}
+          source=new Blob(chunks,{type:type||'application/octet-stream'});
+        }else{
+          source=await response.blob();
+          if(source.size>maxBytes)throw Error('Maximum audio file size is 50 MB.');
+        }
+        if(!source.size)throw Error('The audio file is empty.');
+        if(type==='audio/mpeg'||/\.mp3(?:$|[?#])/i.test(u.href)){
+          save(new Blob([source],{type:'audio/mpeg'}),'toolora-audio.mp3');status.textContent='MP3 download is ready.';return;
         }
         status.textContent='Converting audio to MP3…';
-        if(!window.lamejs)await new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js';s.onload=ok;s.onerror=no;document.head.appendChild(s);});
+        if(!window.lamejs)await new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js';s.onload=()=>window.lamejs?ok():no(new Error('MP3 encoder did not load correctly.'));s.onerror=()=>no(new Error('Could not load the MP3 encoder. Check your connection and try again.'));document.head.appendChild(s);});
         const AudioCtx=window.AudioContext||window.webkitAudioContext;if(!AudioCtx)throw Error('Audio conversion is not supported in this browser.');
         const ctx=new AudioCtx();let decoded;
         try{decoded=await ctx.decodeAudioData(await source.arrayBuffer());}finally{await ctx.close();}
         const rate=decoded.sampleRate;
         if(![44100,48000].includes(rate))throw Error('This audio sample rate is not supported. Try a 44.1 or 48 kHz audio file.');
+        if(decoded.duration>900)throw Error('Maximum audio duration for conversion is 15 minutes.');
         const channels=Math.min(2,decoded.numberOfChannels),encoder=new lamejs.Mp3Encoder(channels,rate,128),chunks=[];
         const left=decoded.getChannelData(0),right=channels===2?decoded.getChannelData(1):null,block=1152;
         for(let pos=0;pos<decoded.length;pos+=block){
@@ -164,10 +186,7 @@
         const tail=encoder.flush();if(tail.length)chunks.push(new Uint8Array(tail));
         save(new Blob(chunks,{type:'audio/mpeg'}),'toolora-converted.mp3');status.textContent='Conversion complete. Download your MP3.';return;
       }
-      if(['pdf-rotate','pdf-compress','pdf-sign'].includes(id)){
-        const f=document.getElementById('x-file').files[0];if(!f)throw Error('Choose a PDF file.');
-        if(f.size>100*1024*1024)throw Error('Maximum PDF size is 100 MB.');const {PDFDocument,degrees}=await lib(),pdf=await PDFDocument.load(await f.arrayBuffer(),{updateMetadata:false});
-        if(id==='pdf-compress'){
+      if(id==='pdf-compress'){
           const bytes=await pdf.save({useObjectStreams:true}),blob=new Blob([bytes],{type:'application/pdf'});
           save(blob,'toolora-optimized.pdf');
           const delta=f.size-blob.size;
