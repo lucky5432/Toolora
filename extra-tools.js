@@ -297,13 +297,23 @@
         return;
       }
       let result='';
+      const textTools=['word-count','remove-spaces','sort-lines','html-format','css-minify','js-format','xml-format'];
+      if(textTools.includes(id)){
+        if(!v.trim())throw Error('Enter some text or code first.');
+        if(v.length>1024*1024)throw Error('Maximum input size is 1 MB.');
+      }
       if(id==='word-count'){const words=v.trim()?v.trim().split(/\s+/).length:0;result='Words: '+words+'\nCharacters: '+v.length+'\nCharacters without spaces: '+v.replace(/\s/g,'').length;}
       if(id==='remove-spaces')result=v.replace(/[ \t]+/g,' ').replace(/^\s+|\s+$/gm,'');
       if(id==='sort-lines')result=v.split(/\r?\n/).sort((a,b)=>a.localeCompare(b)).join('\n');
       if(id==='html-format'||id==='xml-format'){const doc=new DOMParser().parseFromString(v,id==='xml-format'?'application/xml':'text/html');if(id==='xml-format'&&doc.querySelector('parsererror'))throw Error('Invalid XML. Please check the document syntax.');indentMarkup(doc.documentElement);const serialized=new XMLSerializer().serializeToString(doc.documentElement);result=id==='html-format'?'<!doctype html>\n'+serialized:serialized;}
-       if(id==='css-minify')result=minifyCSS(v);
+      if(id==='css-minify')result=minifyCSS(v);
       if(id==='js-format')result=await formatJavaScript(v);
-      if(id==='text-compare'){const a=document.getElementById('x-a').value,b=document.getElementById('x-b').value;if(a===b)result='The texts are identical.';else{const aa=a.split(/\r?\n/),bb=b.split(/\r?\n/),n=Math.max(aa.length,bb.length),lines=[];for(let i=0;i<n;i++){if(aa[i]===bb[i]){if(aa[i]!==undefined)lines.push('  '+aa[i]);}else{if(aa[i]!==undefined)lines.push('- '+aa[i]);if(bb[i]!==undefined)lines.push('+ '+bb[i]);}}result='Differences (- original, + new):\n'+lines.join('\n');}}
+      if(id==='text-compare'){
+        const a=document.getElementById('x-a').value,b=document.getElementById('x-b').value;
+        if(a.length>1024*1024||b.length>1024*1024)throw Error('Each text must be 1 MB or smaller.');
+        if(a===b)result='The texts are identical.';
+        else{const aa=a.split(/\r?\n/),bb=b.split(/\r?\n/),n=Math.max(aa.length,bb.length),lines=[];for(let i=0;i<n;i++){if(aa[i]===bb[i]){if(aa[i]!==undefined)lines.push('  '+aa[i]);}else{if(aa[i]!==undefined)lines.push('- '+aa[i]);if(bb[i]!==undefined)lines.push('+ '+bb[i]);}}result='Differences (- original, + new):\n'+lines.join('\n');}
+      }
       if(id==='percent-calc'){
         const a=document.getElementById('x-a').value.trim(),b=document.getElementById('x-b').value.trim();
         if(!a||!b)throw Error('Enter both the percentage and the number.');
@@ -318,7 +328,11 @@
         result=String(Number(fn(n).toFixed(6)));
       }
       out.textContent=result;status.textContent='Done.';
-      if(['remove-spaces','sort-lines','html-format','css-minify','js-format','xml-format'].includes(id))save(new Blob([result],{type:'text/plain;charset=utf-8'}),'toolora-result.txt');
+      if(['remove-spaces','sort-lines','html-format','css-minify','js-format','xml-format'].includes(id)){
+        const ext={'html-format':'html','xml-format':'xml','css-minify':'css','js-format':'js'}[id]||'txt';
+        const mime={'html-format':'text/html','xml-format':'application/xml','css-minify':'text/css','js-format':'text/javascript'}[id]||'text/plain';
+        save(new Blob([result],{type:mime+';charset=utf-8'}),'toolora-result.'+ext);
+      }
     }catch(e){status.textContent=e.message||'Something went wrong.';}
   }
   menu.addEventListener('click',e=>{const b=e.target.closest('[data-extra]');if(!b)return;e.preventDefault();e.stopImmediatePropagation();open(b.dataset.extra);},true);
