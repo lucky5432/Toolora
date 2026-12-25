@@ -111,15 +111,32 @@
         }
       }
       if(active==='image-compress'||active==='image-resize'){
-        const f=$('#file',panel).files[0];if(!f)throw Error('Choose an image first.');if(f.size>40*1024*1024)throw Error('Maximum image size is 40 MB.');
-        const img=new Image(),url=URL.createObjectURL(f);try{await new Promise((res,rej)=>{img.onload=res;img.onerror=()=>rej(new Error('Could not read this image file.'));img.src=url;});}catch(err){URL.revokeObjectURL(url);throw err;}
-        const canvas=document.createElement('canvas');let w=img.width,h=img.height;
-        if(active==='image-resize'){w=Number($('#width',panel).value);h=Number($('#height',panel).value);if(!Number.isInteger(w)||!Number.isInteger(h)||w<1||h<1||w>12000||h>12000)throw Error('Enter whole-number dimensions between 1 and 12,000 pixels.');if($('#keep',panel).checked)h=Math.max(1,Math.round(w*img.height/img.width));}
-        canvas.width=w;canvas.height=h;canvas.getContext('2d').drawImage(img,0,0,w,h);
-        const type=active==='image-compress'?$('#format',panel).value:'image/png',quality=active==='image-compress'?Number($('#quality',panel).value)/100:0.92;
-        const blob=await new Promise(res=>canvas.toBlob(res,type,quality));if(!blob)throw Error('Could not create the image. Try JPEG or WebP.');
-        const ext=type==='image/jpeg'?'jpg':type==='image/webp'?'webp':'png';download(blob,'toolora-image.'+ext);
-        status('Done. Original: '+(f.size/1024).toFixed(1)+' KB · New: '+(blob.size/1024).toFixed(1)+' KB');URL.revokeObjectURL(url);return;
+        const f=$('#file',panel).files[0];if(!f)throw Error('Choose an image first.');
+        if(!f.size)throw Error('The selected image is empty.');
+        if(f.size>40*1024*1024)throw Error('Maximum image size is 40 MB.');
+        if(!/^image\/(jpeg|png|webp|gif|bmp|avif)$/i.test(f.type||''))throw Error('Choose a supported image file (JPEG, PNG, WebP, GIF, BMP or AVIF).');
+        const img=new Image(),url=URL.createObjectURL(f),canvas=document.createElement('canvas');
+        try{
+          await new Promise((res,rej)=>{img.onload=res;img.onerror=()=>rej(new Error('Could not read this image file.'));img.src=url;});
+          let w=img.naturalWidth,h=img.naturalHeight;
+          if(!w||!h)throw Error('The image has invalid dimensions.');
+          if(active==='image-resize'){
+            w=Number($('#width',panel).value);h=Number($('#height',panel).value);
+            if(!Number.isInteger(w)||!Number.isInteger(h)||w<1||h<1||w>12000||h>12000)throw Error('Enter whole-number dimensions between 1 and 12,000 pixels.');
+            if($('#keep',panel).checked)h=Math.max(1,Math.round(w*img.naturalHeight/img.naturalWidth));
+          }
+          if(w*h>40000000)throw Error('The output image would be too large to process safely (maximum 40 megapixels).');
+          canvas.width=w;canvas.height=h;
+          const ctx=canvas.getContext('2d');if(!ctx)throw Error('Could not create an image canvas.');
+          ctx.drawImage(img,0,0,w,h);
+          const type=active==='image-compress'?$('#format',panel).value:'image/png',quality=active==='image-compress'?Number($('#quality',panel).value)/100:0.92;
+          const blob=await new Promise(res=>canvas.toBlob(res,type,quality));
+          if(!blob)throw Error('Could not create the image. Try JPEG or WebP.');
+          if(blob.type!==type)throw Error('This browser does not support the selected output format. Choose another format.');
+          const ext=type==='image/jpeg'?'jpg':type==='image/webp'?'webp':'png';download(blob,'toolora-image.'+ext);
+          status('Done. Original: '+(f.size/1024).toFixed(1)+' KB · New: '+(blob.size/1024).toFixed(1)+' KB'+(type==='image/png'?' · PNG is lossless; quality setting does not apply.':''));
+        }finally{canvas.width=0;canvas.height=0;img.src='';URL.revokeObjectURL(url);}
+        return;
       }
       if(active==='qr'){
         const text=$('#qr-text',panel).value.trim();if(!text)throw Error('Enter text or a URL.');
