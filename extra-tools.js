@@ -218,7 +218,14 @@
         }
         if(id==='pdf-sign'){
           const text=document.getElementById('x-signtext').value.trim();if(!text)throw Error('Enter your signature text.');
-          const page=pdf.getPages()[0],font=await pdf.embedFont('Helvetica');page.drawText(text,{x:50,y:50,size:24,font});
+          if(text.length>50)throw Error('Signature text must be 50 characters or fewer.');
+          const page=pdf.getPages()[0],font=await pdf.embedFont('Helvetica'),{width,height}=page.getSize();
+          const margin=Math.min(36,width/10,height/10),maxWidth=Math.max(1,width-margin*2);
+          let size=Math.min(24,Math.max(8,height/12));
+          while(size>8&&font.widthOfTextAtSize(text,size)>maxWidth)size-=1;
+          if(font.widthOfTextAtSize(text,size)>maxWidth)throw Error('The signature text is too long for this page.');
+          try{page.drawText(text,{x:margin,y:margin,size,font});}
+          catch(_){throw Error('The signature contains characters that this PDF font cannot display. Try simpler letters or numbers.');}
         }
         save(new Blob([await pdf.save({useObjectStreams:true})],{type:'application/pdf'}),'toolora-'+id+'.pdf');status.textContent='Done. Download your PDF.';return;
       }
