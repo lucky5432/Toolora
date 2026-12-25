@@ -127,13 +127,23 @@
       }
       if(id==='heic-to-jpg'){
         const f=document.getElementById('x-file').files[0];if(!f)throw Error('Choose a HEIC or HEIF photo.');
-        if(!/\.(heic|heif)$/i.test(f.name)&&!['image/heic','image/heif'].includes((f.type||'').toLowerCase()))throw Error('Please select a HEIC or HEIF image.');
+        const isHeic=/\.(heic|heif)$/i.test(f.name)||['image/heic','image/heif','image/heic-sequence','image/heif-sequence'].includes((f.type||'').toLowerCase());
+        if(!isHeic)throw Error('Please select a HEIC or HEIF image.');
+        if(!f.size)throw Error('The selected image is empty.');
         if(f.size>40*1024*1024)throw Error('Maximum image size is 40 MB.');
         await loadExternal('https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js',()=>typeof window.heic2any==='function');
         const converted=await window.heic2any({blob:f,toType:'image/jpeg',quality:0.92});
-        const blob=Array.isArray(converted)?converted[0]:converted;
-        if(!(blob instanceof Blob))throw Error('The HEIC image could not be converted.');
-        save(blob,(f.name.replace(/\.(heic|heif)$/i,'')||'toolora-image')+'.jpg');status.textContent='HEIC photo converted to JPG. Download is ready.';return;
+        const images=Array.isArray(converted)?converted:[converted];
+        if(!images.length||images.some(blob=>!(blob instanceof Blob)||!blob.size))throw Error('The HEIC image could not be converted.');
+        const base=(f.name.replace(/\.(heic|heif)$/i,'')||'toolora-image');
+        if(images.length===1){
+          save(images[0],base+'.jpg');status.textContent='HEIC photo converted to JPG. Download is ready.';return;
+        }
+        if(!window.JSZip)await new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';s.onload=()=>window.JSZip?ok():no(new Error('ZIP library did not load correctly.'));s.onerror=()=>no(new Error('Could not load the ZIP library. Check your connection and try again.'));document.head.appendChild(s);});
+        const zip=new JSZip();
+        images.forEach((blob,index)=>zip.file(base+'-'+String(index+1).padStart(2,'0')+'.jpg',blob));
+        save(await zip.generateAsync({type:'blob'}),base+'-converted.zip');
+        status.textContent=images.length+' images converted. Download the ZIP archive.';return;
       }
       if(id==='url-to-mp3'){
         const raw=document.getElementById('x-audio-url').value.trim();
