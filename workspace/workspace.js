@@ -2,7 +2,6 @@
 const $=s=>document.querySelector(s),KEY='toolora-workspace-v1';
 const tools=[
 ["Text counter","/#tools","/#tools","counter","Aa"],
-["Word counter","/en/word-counter/","/de/textzaehler/","word-count","W#"],
 ["Case converter","/en/case-converter/","/de/gross-kleinschreibung/","case","Aa"],
 ["JSON formatter","/en/json-formatter/","/de/json-formatierer/","json","{}"],
 ["URL encoder","/en/url-encoder/","/de/url-encoder/","url","↗"],
@@ -33,7 +32,8 @@ const tools=[
 ["Unit converter","/en/unit-converter/","/de/unit-converter/","unit-convert","⇄"],
 ["Audio URL to MP3","/en/audio-to-mp3/","/de/audio-to-mp3/","url-to-mp3","♫"],
 ["YAML to JSON","/en/yaml-to-json/","/de/yaml-zu-json/","json","YJ"],
-["HEIC to JPG","/en/heic-to-jpg/","/de/heic-zu-jpg/","image-convert","HJ"]
+["HEIC to JPG","/en/heic-to-jpg/","/de/heic-zu-jpg/","image-convert","HJ"],
+["Word counter","/en/word-counter/","/de/textzaehler/","word-count","W#"]
 ].map((t,i)=>({id:String(i),name:t[0],url:t[1],de:t[2],icon:t[3],glyph:t[4]}));
 const L={
 en:{language:"Language",eyebrow:"YOUR PERSONAL DIGITAL WORKSPACE",title:"Your tools.<br><span>Your workflow.</span>",intro:"Keep useful tools close, repeat tasks faster and organize your everyday digital work — free, right in your browser.",local:"Your workspace is stored on this device",workspace:"WORKSPACE",welcome:"Welcome to your workspace",welcomeText:"Save the tools you use most and build workflows you can repeat whenever you need them.",browse:"Browse tools",favorites:"★ Favorites",emptyFav:"Your favorite tools will appear here.",recent:"↻ Recently used",clear:"Clear",emptyRecent:"Tools you open will appear here.",workflows:"▤ My workflows",workflowHelp:"Combine tools into a reusable checklist.",workflowPlaceholder:"e.g. Prepare images for my website",addStep:"Add step",workflowEmpty:"Create a workflow by adding tools above.",save:"Save workflow",saved:"Workflow saved.",deleted:"Workflow deleted.",libraryEyebrow:"TOOLORA TOOL LIBRARY",libraryTitle:"Find your next tool",searchPlaceholder:"Search tools…",privacyTitle:"Private by design",privacyText:"Favorites, recent activity and workflows are saved locally in this browser. They are not uploaded to a Toolora account. Export your workspace to move it to another device.",export:"Export my workspace",import:"Import workspace",reset:"Reset workspace",footer:"Free tools for everyday digital work.",remove:"Remove",open:"Open",added:"Step added.",exported:"Workspace exported.",imported:"Workspace imported.",invalid:"Invalid workspace file.",confirmReset:"Reset this workspace on this device?",resetDone:"Workspace reset."},
