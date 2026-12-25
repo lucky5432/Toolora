@@ -8,7 +8,9 @@ const aliases = {
   "base64-encoder": { de: "base64-konverter" },
   "case-converter": { de: "gross-kleinschreibung" },
   "json-formatter": { de: "json-formatierer" },
-  "word-counter": { de: "textzaehler" }
+  "word-counter": { de: "textzaehler" },
+  "yaml-to-json": { de: "yaml-zu-json", es: "yaml-a-json", fr: "yaml-vers-json", it: "yaml-in-json", pt: "yaml-para-json", nl: "yaml-naar-json", tr: "yaml-json-donusturucu" },
+  "heic-to-jpg": { de: "heic-zu-jpg", es: "heic-a-jpg", fr: "heic-vers-jpg", it: "heic-in-jpg", pt: "heic-para-jpg", nl: "heic-naar-jpg", tr: "heic-jpg-donusturucu" }
 };
 const slugs = fs.readdirSync(path.join(root, "en"), { withFileTypes: true })
   .filter(entry => entry.isDirectory() && fs.existsSync(path.join(root, "en", entry.name, "index.html")))
