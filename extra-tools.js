@@ -165,7 +165,7 @@
         save(new Blob([await pdf.save()],{type:'application/pdf'}),'toolora-images.pdf');status.textContent='Done.';return;
       }
       if(['webp-convert','image-gray','image-crop'].includes(id)){
-        const f=document.getElementById('x-file').files[0];if(!f)throw Error('Choose an image.');
+        const f=document.getElementById('x-file').files[0];if(!f)throw Error('Choose an image.');if(f.size>40*1024*1024)throw Error('Maximum image size is 40 MB.');
         const img=new Image(),url=URL.createObjectURL(f);try{await new Promise((ok,no)=>{img.onload=ok;img.onerror=()=>no(new Error('Could not read this image file.'));img.src=url;});}catch(err){URL.revokeObjectURL(url);throw err;}
         const c=document.createElement('canvas'),ctx=c.getContext('2d');let sx=0,sy=0,sw=img.width,sh=img.height;
         if(id==='image-crop'){const left=Number(document.getElementById('x-left').value),top=Number(document.getElementById('x-top').value),width=Number(document.getElementById('x-width').value),height=Number(document.getElementById('x-height').value);if(![left,top,width,height].every(Number.isFinite)||left<0||top<0||width<=0||height<=0||left+width>100||top+height>100)throw Error('Crop values must form a valid area within the image.');sx=img.width*left/100;sy=img.height*top/100;sw=img.width*width/100;sh=img.height*height/100;}
