@@ -198,7 +198,12 @@
       }
       if(['pdf-rotate','pdf-compress','pdf-sign'].includes(id)){
         const f=document.getElementById('x-file').files[0];if(!f)throw Error('Choose a PDF file.');
-        if(f.size>100*1024*1024)throw Error('Maximum PDF size is 100 MB.');const {PDFDocument,degrees}=await lib(),pdf=await PDFDocument.load(await f.arrayBuffer(),{updateMetadata:false});
+        if(!f.size)throw Error('The selected PDF is empty.');
+        if(f.size>100*1024*1024)throw Error('Maximum PDF size is 100 MB.');
+        const data=await f.arrayBuffer();
+        if(new TextDecoder().decode(data.slice(0,5))!=='%PDF-')throw Error('The selected file does not appear to be a valid PDF.');
+        const {PDFDocument,degrees}=await lib(),pdf=await PDFDocument.load(data,{updateMetadata:false});
+        if(!pdf.getPageCount())throw Error('The PDF does not contain any pages.');
         if(id==='pdf-compress'){
           const bytes=await pdf.save({useObjectStreams:true}),blob=new Blob([bytes],{type:'application/pdf'});
           save(blob,'toolora-optimized.pdf');
@@ -206,7 +211,11 @@
           status.textContent=delta>0?'Optimized PDF: '+(delta/1024).toFixed(1)+' KB smaller. Structural optimization only; embedded images are not recompressed.':'The re-saved PDF is '+(Math.abs(delta)/1024).toFixed(1)+' KB larger. Embedded images are not recompressed.';
           return;
         }
-        if(id==='pdf-rotate'){const deg=Number(document.getElementById('x-rotation').value);pdf.getPages().forEach(p=>p.setRotation(degrees((p.getRotation().angle+deg)%360)));}
+        if(id==='pdf-rotate'){
+          const deg=Number(document.getElementById('x-rotation').value);
+          if(![90,180,270].includes(deg))throw Error('Choose a rotation of 90°, 180° or 270°.');
+          pdf.getPages().forEach(p=>{const angle=((p.getRotation().angle+deg)%360+360)%360;p.setRotation(degrees(angle));});
+        }
         if(id==='pdf-sign'){
           const text=document.getElementById('x-signtext').value.trim();if(!text)throw Error('Enter your signature text.');
           const page=pdf.getPages()[0],font=await pdf.embedFont('Helvetica');page.drawText(text,{x:50,y:50,size:24,font});
