@@ -87,12 +87,13 @@
       }
       if(id==='heic-to-jpg'){
         const f=document.getElementById('x-file').files[0];if(!f)throw Error('Choose a HEIC or HEIF photo.');
+        if(!/\.(heic|heif)$/i.test(f.name)&&!['image/heic','image/heif'].includes((f.type||'').toLowerCase()))throw Error('Please select a HEIC or HEIF image.');
         if(f.size>40*1024*1024)throw Error('Maximum image size is 40 MB.');
         await loadExternal('https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js',()=>typeof window.heic2any==='function');
         const converted=await window.heic2any({blob:f,toType:'image/jpeg',quality:0.92});
         const blob=Array.isArray(converted)?converted[0]:converted;
         if(!(blob instanceof Blob))throw Error('The HEIC image could not be converted.');
-        save(blob,(f.name.replace(/\\.(heic|heif)$/i,'')||'toolora-image')+'.jpg');status.textContent='HEIC photo converted to JPG. Download is ready.';return;
+        save(blob,(f.name.replace(/\.(heic|heif)$/i,'')||'toolora-image')+'.jpg');status.textContent='HEIC photo converted to JPG. Download is ready.';return;
       }
       if(id==='url-to-mp3'){
         const raw=document.getElementById('x-audio-url').value.trim();
