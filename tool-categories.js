@@ -14,9 +14,9 @@
   };
   const categories=[
     {id:'pdf',test:b=>/pdf-(merge|split|compress|rotate|sign|to-jpg)|jpg-to-pdf/.test(b.dataset.advanced||b.dataset.extra||'')},
-    {id:'images',test:b=>/image-|webp-convert/.test(b.dataset.advanced||b.dataset.extra||'')},
+    {id:'images',test:b=>/image-|webp-convert|heic-to-jpg/.test(b.dataset.advanced||b.dataset.extra||'')},
     {id:'text',test:b=>['counter','case'].includes(b.dataset.tool)||/word-count|text-compare|remove-spaces|sort-lines/.test(b.dataset.extra||'')},
-    {id:'developer',test:b=>['json','url','base64'].includes(b.dataset.tool)||/html-format|css-minify|js-format|xml-format/.test(b.dataset.extra||'')},
+    {id:'developer',test:b=>['json','url','base64'].includes(b.dataset.tool)||/html-format|css-minify|js-format|xml-format|yaml-to-json/.test(b.dataset.extra||'')},
     {id:'everyday',test:b=>b.dataset.tool==='uuid'||/qr|password|percent-calc|unit-convert|url-to-mp3/.test(b.dataset.advanced||b.dataset.extra||'')}
   ];
   const layout=menu.closest('.layout'),section=menu.closest('#tools');
