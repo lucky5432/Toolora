@@ -59,7 +59,8 @@
     if(['pdf-compress','pdf-rotate','pdf-sign','pdf-to-jpg'].includes(id)) fields='<label>PDF file<input id="x-file" type="file" accept="application/pdf"></label>';
     if(id==='pdf-rotate')fields+='<label>Rotation<select id="x-rotation"><option value="90">90°</option><option value="180">180°</option><option value="270">270°</option></select></label>';
     if(id==='pdf-sign')fields+='<label>Signature text<input id="x-signtext" maxlength="50" placeholder="Your name"></label>';
-    if(id==='jpg-to-pdf')fields='<label>JPG or PNG images<input id="x-file" type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png" multiple></label>';\n    if(['webp-convert','image-crop','image-gray'].includes(id))fields='<label>Image file<input id="x-file" type="file" accept="image/*"></label>';
+    if(id==='jpg-to-pdf')fields='<label>JPG or PNG images<input id="x-file" type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png" multiple></label>';
+    if(['webp-convert','image-crop','image-gray'].includes(id))fields='<label>Image file<input id="x-file" type="file" accept="image/*"></label>';
     if(id==='image-crop')fields+='<label>Crop from left (%)<input id="x-left" type="number" min="0" max="90" value="10"></label><label>Crop from top (%)<input id="x-top" type="number" min="0" max="90" value="10"></label><label>Crop width (%)<input id="x-width" type="number" min="10" max="100" value="80"></label><label>Crop height (%)<input id="x-height" type="number" min="10" max="100" value="80"></label>';
     if(['word-count','remove-spaces','sort-lines','html-format','css-minify','js-format','xml-format'].includes(id))fields='<label>Input<textarea id="x-text" rows="8" placeholder="Paste your text or code"></textarea></label>';
     if(id==='text-compare')fields='<label>Text A<textarea id="x-a" rows="5"></textarea></label><label>Text B<textarea id="x-b" rows="5"></textarea></label>';
