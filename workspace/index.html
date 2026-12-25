@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Your free personal workspace for everyday online tools. Save favorites, recent tools and reusable workflows in your browser.">
+<meta name="theme-color" content="#07132d"><title>Toolora Workspace — Your Digital Toolbox</title>
+<link rel="canonical" href="https://toolora.c87pm7jgww.workers.dev/workspace/">
+<link rel="stylesheet" href="/workspace/workspace.css">
+</head>
+<body>
+<header class="top"><a class="brand" href="/">Toolora<span>.</span></a><nav><a href="/">Tools</a><a href="/blog/">Blog</a></nav><label class="lang-label"><span data-i="language">Language</span><select id="lang" aria-label="Language"><option value="en">English</option><option value="de">Deutsch</option><option value="fr">Français</option><option value="es">Español</option><option value="it">Italiano</option><option value="pt">Português</option><option value="nl">Nederlands</option><option value="tr">Türkçe</option></select></label></header>
+<main>
+<section class="intro"><p class="eyebrow" data-i="eyebrow">YOUR PERSONAL DIGITAL WORKSPACE</p><h1 data-i="title">Your tools.<br><span>Your workflow.</span></h1><p data-i="intro">Keep useful tools close, repeat tasks faster and organize your everyday digital work — free, right in your browser.</p><div class="privacy"><span>●</span> <span data-i="local">Your workspace is stored on this device</span></div></section>
+<section class="grid">
+<article class="panel welcome"><div><p class="eyebrow" data-i="workspace">WORKSPACE</p><h2 data-i="welcome">Welcome to your workspace</h2><p data-i="welcomeText">Save the tools you use most and build workflows you can repeat whenever you need them.</p></div><a class="button" href="#library" data-i="browse">Browse tools</a></article>
+<article class="panel"><div class="panel-head"><h2 data-i="favorites">★ Favorites</h2><span id="fav-count" class="count">0</span></div><div id="favorites" class="items empty" data-i="emptyFav">Your favorite tools will appear here.</div></article>
+<article class="panel"><div class="panel-head"><h2 data-i="recent">↻ Recently used</h2><button id="clear-recent" class="quiet" data-i="clear">Clear</button></div><div id="recent" class="items empty" data-i="emptyRecent">Tools you open will appear here.</div></article>
+<article class="panel workflows"><div class="panel-head"><div><h2 data-i="workflows">▤ My workflows</h2><p data-i="workflowHelp">Combine tools into a reusable checklist.</p></div></div><form id="workflow-form"><input id="workflow-name" maxlength="60" required data-placeholder="workflowPlaceholder" placeholder="e.g. Prepare images for my website"><select id="workflow-tool" aria-label="Choose a tool"></select><button class="button" type="submit" data-i="addStep">Add step</button></form><div id="workflow-builder" class="workflow-builder"><p class="muted" data-i="workflowEmpty">Create a workflow by adding tools above.</p></div><div id="saved-workflows"></div></article>
+</section>
+<section id="library" class="library"><div class="section-head"><div><p class="eyebrow" data-i="libraryEyebrow">TOOLORA TOOL LIBRARY</p><h2 data-i="libraryTitle">Find your next tool</h2></div><span id="tool-total" class="muted">33 tools</span></div><input id="search" class="search" type="search" data-placeholder="searchPlaceholder" placeholder="Search tools…"><div id="tool-list" class="tool-list"></div></section>
+<section class="note"><strong data-i="privacyTitle">Private by design</strong><p data-i="privacyText">Favorites, recent activity and workflows are saved locally in this browser. They are not uploaded to a Toolora account. Export your workspace to move it to another device.</p><button id="export" class="button secondary" data-i="export">Export my workspace</button><label class="import button secondary"><span data-i="import">Import workspace</span><input id="import-file" type="file" accept="application/json"></label><button id="reset" class="quiet danger" data-i="reset">Reset workspace</button><p id="status" role="status" aria-live="polite"></p></section>
+</main><footer><a class="brand" href="/">Toolora<span>.</span></a><span data-i="footer">Free tools for everyday digital work.</span><a href="/privacy.html">Privacy</a></footer>
+<script src="/workspace/workspace.js" defer></script>
+</body></html>
