@@ -155,7 +155,8 @@
         const len=Number($('#length',panel).value);if(!Number.isInteger(len)||len<8||len>128)throw Error('Choose a length from 8 to 128.');
         const sets=[];if($('#upper',panel).checked)sets.push('ABCDEFGHJKLMNPQRSTUVWXYZ');if($('#lower',panel).checked)sets.push('abcdefghijkmnopqrstuvwxyz');if($('#numbers',panel).checked)sets.push('23456789');if($('#symbols',panel).checked)sets.push('!@#$%^&*()-_=+[]{}?');
         if(!sets.length)throw Error('Select at least one character type.');
-        const all=sets.join(''),randomIndex=max=>{const limit=Math.floor(0x100000000/max)*max;const a=new Uint32Array(1);do{crypto.getRandomValues(a);}while(a[0]>=limit);return a[0]%max;},chars=Array.from({length:len},()=>all[randomIndex(all.length)]);
+        if(!window.crypto||typeof window.crypto.getRandomValues!=='function')throw Error('Secure password generation is not available in this browser context. Open Toolora over HTTPS and try again.');
+        const all=sets.join(''),randomIndex=max=>{const limit=Math.floor(0x100000000/max)*max;const a=new Uint32Array(1);do{window.crypto.getRandomValues(a);}while(a[0]>=limit);return a[0]%max;},chars=Array.from({length:len},()=>all[randomIndex(all.length)]);
         sets.forEach((s,i)=>chars[i]=s[randomIndex(s.length)]);
         for(let i=chars.length-1;i>0;i--){const j=randomIndex(i+1);[chars[i],chars[j]]=[chars[j],chars[i]];}
         $('#password-result',panel).value=chars.join('');$('#advanced-download',panel).hidden=true;status('Password generated locally.');return;
