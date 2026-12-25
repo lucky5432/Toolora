@@ -20,17 +20,19 @@
     ['xml-format','XML formatter','Format XML code'],
     ['percent-calc','Percentage calculator','Calculate percentages'],
     ['unit-convert','Unit converter','Convert common units'],
-    ['url-to-mp3','URL to MP3','Convert a direct audio URL to an MP3 file']
+    ['url-to-mp3','URL to MP3','Convert a direct audio URL to an MP3 file'],
+    ['yaml-to-json','YAML to JSON converter','Convert YAML data into valid JSON'],
+    ['heic-to-jpg','HEIC to JPG converter','Convert HEIC and HEIF photos into JPG images']
   ];
   const translations={
-    en:{count:'31 tools · Always free'},
-    de:{count:'31 Tools · Immer kostenlos'},
-    fr:{count:'31 outils · Toujours gratuits'},
-    es:{count:'31 herramientas · Siempre gratis'},
-    it:{count:'31 strumenti · Sempre gratuiti'},
-    pt:{count:'31 ferramentas · Sempre grátis'},
-    nl:{count:'31 tools · Altijd gratis'},
-    tr:{count:'31 araç · Her zaman ücretsiz'}
+    en:{count:'33 tools · Always free'},
+    de:{count:'33 Tools · Immer kostenlos'},
+    fr:{count:'33 outils · Toujours gratuits'},
+    es:{count:'33 herramientas · Siempre gratis'},
+    it:{count:'33 strumenti · Sempre gratuiti'},
+    pt:{count:'33 ferramentas · Sempre grátis'},
+    nl:{count:'33 tools · Altijd gratis'},
+    tr:{count:'33 araç · Her zaman ücretsiz'}
   };
   const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const list=document.createElement('div');list.id='toolora-extra-tools';
@@ -51,6 +53,8 @@
     document.querySelectorAll('.tool').forEach(b=>b.classList.toggle('active',b.dataset.extra===id));
     const translate=window.tooloraTranslate||((s)=>s);document.getElementById('tool-title').textContent=translate(d[1]);
     let fields='';
+    if(id==='yaml-to-json')fields='<label>YAML input<textarea id="x-text" rows="10" placeholder="name: Toolora&#10;free: true"></textarea></label>';
+    if(id==='heic-to-jpg')fields='<label>HEIC / HEIF image<input id="x-file" type="file" accept=".heic,.heif,image/heic,image/heif"></label>';
     if(id==='url-to-mp3')fields='<label>Direct audio URL<input id="x-audio-url" type="url" inputmode="url" placeholder="https://example.com/audio.wav"></label><small>Direct links to audio files only. The source must allow browser access (CORS).</small>';
     if(['pdf-compress','pdf-rotate','pdf-sign','pdf-to-jpg'].includes(id)) fields='<label>PDF file<input id="x-file" type="file" accept="application/pdf"></label>';
     if(id==='pdf-rotate')fields+='<label>Rotation<select id="x-rotation"><option value="90">90°</option><option value="180">180°</option><option value="270">270°</option></select></label>';
@@ -73,6 +77,22 @@
     const status=document.getElementById('x-status'),out=document.getElementById('x-output'),v=document.getElementById('x-text')?.value||'';
     status.textContent='Processing…';out.textContent='';
     try{
+      if(id==='yaml-to-json'){
+        if(!v.trim())throw Error('Paste YAML data first.');
+        if(!window.jsyaml)await loadExternal('https://cdn.jsdelivr.net/npm/js-yaml@4.1.0/dist/js-yaml.min.js',()=>!!window.jsyaml);
+        const parsed=window.jsyaml.load(v,{schema:window.jsyaml.DEFAULT_SCHEMA});
+        const json=JSON.stringify(parsed,null,2);out.textContent=json;
+        save(new Blob([json],{type:'application/json;charset=utf-8'}),'toolora-converted.json');status.textContent='Valid YAML converted to JSON. Download is ready.';return;
+      }
+      if(id==='heic-to-jpg'){
+        const f=document.getElementById('x-file').files[0];if(!f)throw Error('Choose a HEIC or HEIF photo.');
+        if(f.size>40*1024*1024)throw Error('Maximum image size is 40 MB.');
+        await loadExternal('https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js',()=>typeof window.heic2any==='function');
+        const converted=await window.heic2any({blob:f,toType:'image/jpeg',quality:0.92});
+        const blob=Array.isArray(converted)?converted[0]:converted;
+        if(!(blob instanceof Blob))throw Error('The HEIC image could not be converted.');
+        save(blob,(f.name.replace(/\\.(heic|heif)$/i,'')||'toolora-image')+'.jpg');status.textContent='HEIC photo converted to JPG. Download is ready.';return;
+      }
       if(id==='url-to-mp3'){
         const raw=document.getElementById('x-audio-url').value.trim();
         if(!/^https?:\/\//i.test(raw))throw Error('Enter a valid direct http(s) audio URL.');
