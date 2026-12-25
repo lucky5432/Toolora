@@ -70,7 +70,8 @@
     if(id==='password'){
       const copy=document.createElement('button');copy.type='button';copy.className='secondary';copy.textContent='Copy password';
       copy.addEventListener('click',async()=>{const value=$('#password-result',panel).value;if(!value){status('Generate a password first.');return;}try{await navigator.clipboard.writeText(value);status('Password copied to clipboard.');}catch(e){status('Copy is unavailable in this browser.');}});
-      const clear=document.createElement('button');clear.type='button';clear.className='secondary';clear.textContent='Clear';
+      copy.textContent=window.TooloraI18n?.t('copy')||'Copy password';
+      const clear=document.createElement('button');clear.type='button';clear.className='secondary';clear.textContent=window.TooloraI18n?.t('clear')||'Clear';
       clear.addEventListener('click',()=>{$('#password-result',panel).value='';status('Password cleared.');});
       $('.advanced-actions',panel).append(copy,clear);
       $('#advanced-download',panel).hidden=true;
@@ -114,7 +115,8 @@
         const box=$('#advanced-preview',panel);box.innerHTML='';
         new QRCode(box,{text,width:Number($('#qr-size',panel).value),height:Number($('#qr-size',panel).value),correctLevel:QRCode.CorrectLevel.M});
         await new Promise(r=>setTimeout(r,150));const canvas=$('canvas',box);if(!canvas)throw Error('QR code could not be generated.');
-        download(await new Promise(r=>canvas.toBlob(r,'image/png')),'toolora-qr-code.png');
+        const qrBlob=await new Promise(r=>canvas.toBlob(r,'image/png'));if(!qrBlob)throw Error('The QR code image could not be exported.');
+        download(qrBlob,'toolora-qr-code.png');
       }
       if(active==='password'){
         const len=Number($('#length',panel).value);if(!Number.isInteger(len)||len<8||len>128)throw Error('Choose a length from 8 to 128.');
