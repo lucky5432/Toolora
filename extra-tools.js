@@ -304,8 +304,19 @@
        if(id==='css-minify')result=minifyCSS(v);
       if(id==='js-format')result=await formatJavaScript(v);
       if(id==='text-compare'){const a=document.getElementById('x-a').value,b=document.getElementById('x-b').value;if(a===b)result='The texts are identical.';else{const aa=a.split(/\r?\n/),bb=b.split(/\r?\n/),n=Math.max(aa.length,bb.length),lines=[];for(let i=0;i<n;i++){if(aa[i]===bb[i]){if(aa[i]!==undefined)lines.push('  '+aa[i]);}else{if(aa[i]!==undefined)lines.push('- '+aa[i]);if(bb[i]!==undefined)lines.push('+ '+bb[i]);}}result='Differences (- original, + new):\n'+lines.join('\n');}}
-      if(id==='percent-calc'){const p=Number(document.getElementById('x-a').value),n=Number(document.getElementById('x-b').value);if(!Number.isFinite(p)||!Number.isFinite(n))throw Error('Enter valid numbers.');result=String(p/100*n);}
-      if(id==='unit-convert'){const n=Number(document.getElementById('x-a').value);if(!Number.isFinite(n))throw Error('Enter a valid number.');const u=document.getElementById('x-unit').value,fn={'km-mi':x=>x*.621371,'mi-km':x=>x/0.621371,'kg-lb':x=>x*2.20462,'lb-kg':x=>x/2.20462,'c-f':x=>x*9/5+32,'f-c':x=>(x-32)*5/9}[u];if(!fn)throw Error('Unsupported conversion.');result=String(Number(fn(n).toFixed(6)));}
+      if(id==='percent-calc'){
+        const a=document.getElementById('x-a').value.trim(),b=document.getElementById('x-b').value.trim();
+        if(!a||!b)throw Error('Enter both the percentage and the number.');
+        const p=Number(a),n=Number(b);if(!Number.isFinite(p)||!Number.isFinite(n))throw Error('Enter valid numbers.');
+        result=String(Number((p/100*n).toFixed(6)));
+      }
+      if(id==='unit-convert'){
+        const raw=document.getElementById('x-a').value.trim();if(!raw)throw Error('Enter a value to convert.');
+        const n=Number(raw);if(!Number.isFinite(n))throw Error('Enter a valid number.');
+        const u=document.getElementById('x-unit').value,fn={'km-mi':x=>x*.621371,'mi-km':x=>x/0.621371,'kg-lb':x=>x*2.20462,'lb-kg':x=>x/2.20462,'c-f':x=>x*9/5+32,'f-c':x=>(x-32)*5/9}[u];
+        if(!fn)throw Error('Unsupported conversion.');
+        result=String(Number(fn(n).toFixed(6)));
+      }
       out.textContent=result;status.textContent='Done.';
       if(['remove-spaces','sort-lines','html-format','css-minify','js-format','xml-format'].includes(id))save(new Blob([result],{type:'text/plain;charset=utf-8'}),'toolora-result.txt');
     }catch(e){status.textContent=e.message||'Something went wrong.';}
