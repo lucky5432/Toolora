@@ -4,8 +4,8 @@ import path from "node:path";
 const root=process.cwd(),langs=["en","de","fr","es","it","pt","nl","tr"];
 const aliases={"base64-encoder":{de:"base64-konverter"},"case-converter":{de:"gross-kleinschreibung"},"json-formatter":{de:"json-formatierer"},"word-counter":{de:"textzaehler"}};
 const groups={
- code:["json-formatter","xml-formatter","html-formatter","javascript-formatter","css-minifier","base64-encoder","url-encoder","uuid-generator"],
- image:["image-compress","image-resize","image-cropper","grayscale-image","webp-converter"],
+ code:["json-formatter","xml-formatter","html-formatter","javascript-formatter","css-minifier","base64-encoder","url-encoder","uuid-generator","yaml-to-json"],
+ image:["image-compress","image-resize","image-cropper","grayscale-image","webp-converter","heic-to-jpg"],
  pdf:["jpg-to-pdf","pdf-merge","pdf-split","pdf-optimizer","pdf-rotator","pdf-to-jpg","sign-pdf"],
  text:["word-counter","case-converter","text-compare","sort-lines","remove-extra-spaces"],
  utility:["percentage-calculator","unit-converter","password-generator","qr-code-generator","audio-to-mp3"]
