@@ -2,6 +2,7 @@
   const params = new URLSearchParams(window.location.search);
   const tool = params.get('tool');
   if (!tool) return;
+  const requestedLanguage = params.get('lang');
   const launch = () => {
     const selector = ['counter','case','json','url','base64','uuid'].includes(tool)
       ? '[data-tool="' + tool + '"]'
@@ -10,6 +11,13 @@
         : '[data-extra="' + tool + '"]';
     const button = document.querySelector(selector);
     if (!button) return false;
+    if (requestedLanguage) {
+      const language = document.getElementById('language');
+      if (language && language.value !== requestedLanguage) {
+        language.value = requestedLanguage;
+        language.dispatchEvent(new Event('change', {bubbles:true}));
+      }
+    }
     button.click();
     const workspace = document.querySelector('.workspace');
     if (workspace) {
