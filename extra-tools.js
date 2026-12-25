@@ -215,18 +215,27 @@
       }
       if(id==='pdf-to-jpg'){
         const f=document.getElementById('x-file').files[0];if(!f)throw Error('Choose a PDF file.');
+        if(!f.size)throw Error('The selected PDF is empty.');
         if(f.size>100*1024*1024)throw Error('Maximum PDF size is 100 MB.');
-        if(!window.pdfjsLib)await new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';s.onload=ok;s.onerror=no;document.head.appendChild(s);});
-        if(!window.JSZip)await new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';s.onload=ok;s.onerror=no;document.head.appendChild(s);});
+        const data=await f.arrayBuffer();
+        if(new TextDecoder().decode(data.slice(0,5))!=='%PDF-')throw Error('The selected file does not appear to be a valid PDF.');
+        await loadExternal('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',()=>!!window.pdfjsLib?.getDocument);
+        await loadExternal('https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js',()=>!!window.JSZip);
         window.pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-        const pdf=await window.pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise,zip=new JSZip();
+        const pdf=await window.pdfjsLib.getDocument({data}).promise,zip=new window.JSZip();
         for(let pageNo=1;pageNo<=pdf.numPages;pageNo++){
           const page=await pdf.getPage(pageNo),viewport=page.getViewport({scale:1.5}),canvas=document.createElement('canvas');
           canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);
-          await page.render({canvasContext:canvas.getContext('2d'),viewport}).promise;
-          const blob=await new Promise(ok=>canvas.toBlob(ok,'image/jpeg',.9));
-          if(!blob)throw Error('Could not convert page '+pageNo+'.');
-          zip.file('page-'+String(pageNo).padStart(3,'0')+'.jpg',blob);
+          if(canvas.width*canvas.height>40000000){canvas.width=0;canvas.height=0;page.cleanup();throw Error('Page '+pageNo+' is too large to convert safely.');}
+          try{
+            const context=canvas.getContext('2d');if(!context)throw Error('Could not create an image canvas for page '+pageNo+'.');
+            await page.render({canvasContext:context,viewport}).promise;
+            const blob=await new Promise(ok=>canvas.toBlob(ok,'image/jpeg',.9));
+            if(!blob)throw Error('Could not convert page '+pageNo+'.');
+            zip.file('page-'+String(pageNo).padStart(3,'0')+'.jpg',blob);
+          }finally{
+            canvas.width=0;canvas.height=0;page.cleanup();
+          }
         }
         const archive=await zip.generateAsync({type:'blob'});
         save(archive,'toolora-pdf-pages.zip');status.textContent=pdf.numPages+' page(s) converted. Download the ZIP archive.';return;
