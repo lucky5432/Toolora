@@ -73,6 +73,20 @@
   function save(blob,name){const a=document.getElementById('x-download');a.href=URL.createObjectURL(blob);a.download=name;a.textContent='Download '+name;a.hidden=false;}
   async function loadExternal(src,test){if(test())return;await new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=()=>test()?ok():no(new Error('A required formatting library did not load correctly.'));s.onerror=()=>no(new Error('Could not load a required library. Check your connection and try again.'));document.head.appendChild(s);});}
   async function lib(){await loadExternal('https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js',()=>!!window.PDFLib);return window.PDFLib;}
+  function indentMarkup(element,depth=0){
+    const children=Array.from(element.childNodes);
+    children.filter(n=>n.nodeType===1).forEach(n=>indentMarkup(n,depth+1));
+    const hasElements=children.some(n=>n.nodeType===1);
+    const hasText=children.some(n=>n.nodeType===3&&n.nodeValue.trim());
+    if(!hasElements||hasText)return;
+    const meaningful=children.filter(n=>!(n.nodeType===3&&!n.nodeValue.trim()));
+    while(element.firstChild)element.removeChild(element.firstChild);
+    meaningful.forEach((node,index)=>{
+      element.appendChild(element.ownerDocument.createTextNode('\n'+'  '.repeat(depth+1)));
+      element.appendChild(node);
+    });
+    element.appendChild(element.ownerDocument.createTextNode('\n'+'  '.repeat(depth)));
+  }
   function minifyCSS(source){
     let out='',quote='',escaped=false,inComment=false,pendingSpace=false;
     for(let i=0;i<source.length;i++){
@@ -201,7 +215,7 @@
       if(id==='word-count'){const words=v.trim()?v.trim().split(/\s+/).length:0;result='Words: '+words+'\nCharacters: '+v.length+'\nCharacters without spaces: '+v.replace(/\s/g,'').length;}
       if(id==='remove-spaces')result=v.replace(/[ \t]+/g,' ').replace(/^\s+|\s+$/gm,'');
       if(id==='sort-lines')result=v.split(/\r?\n/).sort((a,b)=>a.localeCompare(b)).join('\n');
-      if(id==='html-format'||id==='xml-format'){const doc=new DOMParser().parseFromString(v,id==='xml-format'?'application/xml':'text/html');if(id==='xml-format'&&doc.querySelector('parsererror'))throw Error('Invalid XML. Please check the document syntax.');if(id==='html-format'){const serializer=new XMLSerializer();result='<!doctype html>\n'+serializer.serializeToString(doc.documentElement);}else result=new XMLSerializer().serializeToString(doc).replace(/></g,'>\n<');}
+      if(id==='html-format'||id==='xml-format'){const doc=new DOMParser().parseFromString(v,id==='xml-format'?'application/xml':'text/html');if(id==='xml-format'&&doc.querySelector('parsererror'))throw Error('Invalid XML. Please check the document syntax.');indentMarkup(doc.documentElement);const serialized=new XMLSerializer().serializeToString(doc.documentElement);result=id==='html-format'?'<!doctype html>\n'+serialized:serialized;}
        if(id==='css-minify')result=minifyCSS(v);
       if(id==='js-format')result=await formatJavaScript(v);
       if(id==='text-compare'){const a=document.getElementById('x-a').value,b=document.getElementById('x-b').value;if(a===b)result='The texts are identical.';else{const aa=a.split(/\r?\n/),bb=b.split(/\r?\n/),n=Math.max(aa.length,bb.length),lines=[];for(let i=0;i<n;i++){if(aa[i]===bb[i]){if(aa[i]!==undefined)lines.push('  '+aa[i]);}else{if(aa[i]!==undefined)lines.push('- '+aa[i]);if(bb[i]!==undefined)lines.push('+ '+bb[i]);}}result='Differences (- original, + new):\n'+lines.join('\n');}}
