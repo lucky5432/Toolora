@@ -98,7 +98,7 @@
         }
       }
       if(active==='image-compress'||active==='image-resize'){
-        const f=$('#file',panel).files[0];if(!f)throw Error('Choose an image first.');
+        const f=$('#file',panel).files[0];if(!f)throw Error('Choose an image first.');if(f.size>40*1024*1024)throw Error('Maximum image size is 40 MB.');
         const img=new Image(),url=URL.createObjectURL(f);try{await new Promise((res,rej)=>{img.onload=res;img.onerror=()=>rej(new Error('Could not read this image file.'));img.src=url;});}catch(err){URL.revokeObjectURL(url);throw err;}
         const canvas=document.createElement('canvas');let w=img.width,h=img.height;
         if(active==='image-resize'){w=Number($('#width',panel).value);h=Number($('#height',panel).value);if(!Number.isInteger(w)||!Number.isInteger(h)||w<1||h<1||w>12000||h>12000)throw Error('Enter whole-number dimensions between 1 and 12,000 pixels.');if($('#keep',panel).checked)h=Math.max(1,Math.round(w*img.height/img.width));}
