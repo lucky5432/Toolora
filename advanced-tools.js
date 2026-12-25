@@ -140,10 +140,14 @@
       }
       if(active==='qr'){
         const text=$('#qr-text',panel).value.trim();if(!text)throw Error('Enter text or a URL.');
-        await loadScript('https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js',()=>!!window.QRCode);
+        if(new TextEncoder().encode(text).length>1500)throw Error('QR code content must be 1,500 bytes or fewer.');
+        const size=Number($('#qr-size',panel).value);if(![192,256,512].includes(size))throw Error('Choose a supported QR code size.');
+        await loadScript('https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js',()=>!!window.QRCode&&!!window.QRCode.CorrectLevel);
         const box=$('#advanced-preview',panel);box.innerHTML='';
-        new QRCode(box,{text,width:Number($('#qr-size',panel).value),height:Number($('#qr-size',panel).value),correctLevel:QRCode.CorrectLevel.M});
-        await new Promise(r=>setTimeout(r,150));const canvas=$('canvas',box);if(!canvas)throw Error('QR code could not be generated.');
+        try{new window.QRCode(box,{text,width:size,height:size,correctLevel:window.QRCode.CorrectLevel.M});}
+        catch(_){throw Error('The QR code could not be generated. Try shorter text.');}
+        const canvas=$('canvas',box);if(!canvas)throw Error('QR code could not be generated in this browser.');
+        if(typeof canvas.toBlob!=='function')throw Error('PNG export is not supported by this browser.');
         const qrBlob=await new Promise(r=>canvas.toBlob(r,'image/png'));if(!qrBlob)throw Error('The QR code image could not be exported.');
         download(qrBlob,'toolora-qr-code.png');
       }
