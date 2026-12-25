@@ -117,9 +117,12 @@
     try{
       if(id==='yaml-to-json'){
         if(!v.trim())throw Error('Paste YAML data first.');
+        if(v.length>1024*1024)throw Error('Maximum YAML input size is 1 MB.');
         if(!window.jsyaml)await loadExternal('https://cdn.jsdelivr.net/npm/js-yaml@4.1.0/dist/js-yaml.min.js',()=>!!window.jsyaml);
         const parsed=window.jsyaml.load(v,{schema:window.jsyaml.DEFAULT_SCHEMA});
-        const json=JSON.stringify(parsed,null,2);out.textContent=json;
+        const json=JSON.stringify(parsed,null,2);
+        if(typeof json!=='string')throw Error('The YAML document does not contain a JSON-compatible value.');
+        out.textContent=json;
         save(new Blob([json],{type:'application/json;charset=utf-8'}),'toolora-converted.json');status.textContent='Valid YAML converted to JSON. Download is ready.';return;
       }
       if(id==='heic-to-jpg'){
@@ -183,7 +186,10 @@
         const tail=encoder.flush();if(tail.length)chunks.push(new Uint8Array(tail));
         save(new Blob(chunks,{type:'audio/mpeg'}),'toolora-converted.mp3');status.textContent='Conversion complete. Download your MP3.';return;
       }
-      if(id==='pdf-compress'){
+      if(['pdf-rotate','pdf-compress','pdf-sign'].includes(id)){
+        const f=document.getElementById('x-file').files[0];if(!f)throw Error('Choose a PDF file.');
+        if(f.size>100*1024*1024)throw Error('Maximum PDF size is 100 MB.');const {PDFDocument,degrees}=await lib(),pdf=await PDFDocument.load(await f.arrayBuffer(),{updateMetadata:false});
+        if(id==='pdf-compress'){
           const bytes=await pdf.save({useObjectStreams:true}),blob=new Blob([bytes],{type:'application/pdf'});
           save(blob,'toolora-optimized.pdf');
           const delta=f.size-blob.size;
