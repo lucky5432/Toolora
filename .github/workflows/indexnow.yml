@@ -1,0 +1,85 @@
+name: IndexNow URL notifications
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '**/*.html'
+      - '*.html'
+  workflow_dispatch:
+    inputs:
+      submit_all:
+        description: 'Submit all URLs from sitemap.xml (initial submission)'
+        required: false
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+jobs:
+  submit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Prepare changed URLs
+        id: urls
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BEFORE_SHA: ${{ github.event.before }}
+          AFTER_SHA: ${{ github.sha }}
+          SUBMIT_ALL: ${{ inputs.submit_all }}
+        run: |
+          python3 - <<'PY'
+          import os, subprocess, xml.etree.ElementTree as ET, json
+          base = "https://toolora.c87pm7jgww.workers.dev"
+          urls = set()
+          if os.environ.get("EVENT_NAME") == "workflow_dispatch" and os.environ.get("SUBMIT_ALL") == "true":
+              root = ET.parse("sitemap.xml").getroot()
+              for el in root.iter():
+                  if el.tag.endswith("loc") and el.text:
+                      urls.add(el.text.strip())
+          else:
+              before = os.environ.get("BEFORE_SHA", "")
+              after = os.environ.get("AFTER_SHA", "HEAD")
+              if not before or set(before) == {"0"}:
+                  changed = subprocess.check_output(["git","ls-files","*.html"], text=True).splitlines()
+              else:
+                  changed = subprocess.check_output(["git","diff","--name-only",before,after,"--","*.html"], text=True).splitlines()
+              for path in changed:
+                  if path == "index.html":
+                      url = base + "/"
+                  elif path.endswith("/index.html"):
+                      url = base + "/" + path[:-len("index.html")]
+                  else:
+                      url = base + "/" + path
+                  urls.add(url)
+          with open("indexnow-urls.json","w") as f:
+              json.dump(sorted(urls),f)
+          print(f"Prepared {len(urls)} URLs")
+          PY
+          echo "count=$(python3 -c 'import json; print(len(json.load(open("indexnow-urls.json"))))')" >> "$GITHUB_OUTPUT"
+
+      - name: Submit URLs to IndexNow
+        if: steps.urls.outputs.count != '0'
+        env:
+          INDEXNOW_KEY: 59223954e99a0d6e0afd4be467d38f1a
+        run: |
+          python3 - <<'PY'
+          import json, os
+          urls = json.load(open("indexnow-urls.json"))
+          payload = {
+              "host": "toolora.c87pm7jgww.workers.dev",
+              "key": os.environ["INDEXNOW_KEY"],
+              "urlList": urls
+          }
+          json.dump(payload, open("indexnow-payload.json","w"))
+          PY
+          curl --fail-with-body -sS -X POST "https://api.indexnow.org/indexnow" \
+            -H "Content-Type: application/json; charset=utf-8" \
+            --data-binary @indexnow-payload.json \
+            -o indexnow-response.txt -w "IndexNow HTTP status: %{http_code}\n"
