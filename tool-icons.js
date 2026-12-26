@@ -30,7 +30,9 @@
     'xml-format':'<path d="m8 8-4 4 4 4m8-8 4 4-4 4m-3-9-2 10"/>',
     'percent-calc':'<path d="m6 18 12-12"/><circle cx="7.5" cy="7.5" r="2.5"/><circle cx="16.5" cy="16.5" r="2.5"/>',
     'unit-convert':'<path d="M4 8h15m-4-4 4 4-4 4M20 16H5m4-4-4 4 4 4"/>',
-    'url-to-mp3':'<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>'
+    'url-to-mp3':'<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
+    'yaml-to-json':'<rect x="3" y="4" width="7" height="6" rx="1.5"/><rect x="14" y="14" width="7" height="6" rx="1.5"/><path d="M13 7h3l-2 2m-3 8H8l2-2"/>',
+    'heic-to-jpg':'<path d="M5 3h9l5 5v4"/><path d="M14 3v5h5"/><rect x="3" y="9" width="18" height="12" rx="2"/><circle cx="8" cy="13" r="1.3"/><path d="m5 19 4-4 3 3 3-4 4 5"/>'
   };
   let iconIndex=0;
   document.querySelectorAll('.tool').forEach(button => {
