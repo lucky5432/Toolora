@@ -103,3 +103,8 @@ input::placeholder,textarea::placeholder{color:#aab6d2;opacity:1}
   .header nav a{font-size:11px}
   .language-picker select{width:88px;max-width:88px;font-size:10px}
 }
+
+/* Ensure mobile header navigation remains tappable */
+.header{position:relative;z-index:50}
+.header .logo,.header nav,.header nav a,.language-picker,.language-picker select{position:relative;z-index:51;pointer-events:auto}
+.header nav a{-webkit-tap-highlight-color:rgba(114,221,255,.2);touch-action:manipulation}
