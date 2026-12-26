@@ -146,3 +146,22 @@ input::placeholder,textarea::placeholder{color:#aab6d2;opacity:1}
   .tool-category-items .tool-icon,.tool .tool-icon{width:46px;height:46px;flex-basis:46px;border-radius:14px}
   .tool-icon-svg svg{width:26px;height:26px}
 }
+
+
+/* Ensure Toolora SVG tool icons remain visible across dynamically rendered language/category views */
+.tool .tool-icon.tool-icon-svg{
+  display:inline-flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+  line-height:1 !important;
+  color:#fff !important;
+}
+.tool .tool-icon.tool-icon-svg svg{
+  display:block !important;
+  width:28px !important;
+  height:28px !important;
+  min-width:28px !important;
+  min-height:28px !important;
+  opacity:1 !important;
+  visibility:visible !important;
+}
