@@ -79,7 +79,14 @@ jobs:
           }
           json.dump(payload, open("indexnow-payload.json","w"))
           PY
-          curl --fail-with-body -sS -X POST "https://api.indexnow.org/indexnow" \
+          status=$(curl -sS -X POST "https://api.indexnow.org/indexnow" \
             -H "Content-Type: application/json; charset=utf-8" \
             --data-binary @indexnow-payload.json \
-            -o indexnow-response.txt -w "IndexNow HTTP status: %{http_code}\n"
+            -o indexnow-response.txt -w "%{http_code}")
+          echo "IndexNow HTTP status: $status"
+          echo "IndexNow response body:"
+          cat indexnow-response.txt
+          if [ "$status" -lt 200 ] || [ "$status" -ge 300 ]; then
+            echo "::error::IndexNow rejected the submission with HTTP $status"
+            exit 1
+          fi
