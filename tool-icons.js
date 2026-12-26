@@ -35,14 +35,22 @@
     'heic-to-jpg':'<path d="M5 3h9l5 5v4"/><path d="M14 3v5h5"/><rect x="3" y="9" width="18" height="12" rx="2"/><circle cx="8" cy="13" r="1.3"/><path d="m5 19 4-4 3 3 3-4 4 5"/>'
   };
   let iconIndex=0;
-  document.querySelectorAll('.tool').forEach(button => {
-    const id=button.dataset.tool||button.dataset.advanced||button.dataset.extra;
-    const path=icons[id];
-    const holder=button.querySelector('.tool-icon');
-    if(!path||!holder)return;
-    iconIndex+=1;
-    holder.setAttribute('aria-hidden','true');
-    holder.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="toolora-icon-stroke-'+iconIndex+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#c9f7ff"/><stop offset="1" stop-color="#b9a8ff"/></linearGradient><filter id="toolora-icon-glow-'+iconIndex+'" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation=".45" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><g stroke="url(#toolora-icon-stroke-'+iconIndex+')" filter="url(#toolora-icon-glow-'+iconIndex+')" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" fill="none">'+path+'</g></svg>';
-    holder.classList.add('tool-icon-svg');
-  });
+  function renderToolIcons(root=document) {
+    root.querySelectorAll('.tool').forEach(button => {
+      const id=button.dataset.tool||button.dataset.advanced||button.dataset.extra;
+      const path=icons[id];
+      const holder=button.querySelector('.tool-icon');
+      if(!path||!holder||holder.dataset.iconRendered===id)return;
+      iconIndex+=1;
+      holder.setAttribute('aria-hidden','true');
+      holder.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="toolora-icon-stroke-'+iconIndex+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#c9f7ff"/><stop offset="1" stop-color="#b9a8ff"/></linearGradient><filter id="toolora-icon-glow-'+iconIndex+'" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation=".45" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><g stroke="url(#toolora-icon-stroke-'+iconIndex+')" filter="url(#toolora-icon-glow-'+iconIndex+')" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" fill="none">'+path+'</g></svg>';
+      holder.classList.add('tool-icon-svg');
+      holder.dataset.iconRendered=id;
+    });
+  }
+  renderToolIcons();
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>renderToolIcons(),{once:true});
+  new MutationObserver(records=>records.forEach(record=>record.addedNodes.forEach(node=>{
+    if(node.nodeType===1){if(node.matches?.('.tool'))renderToolIcons(node.parentNode||document);else renderToolIcons(node);}
+  }))).observe(document.documentElement,{childList:true,subtree:true});
 })();
