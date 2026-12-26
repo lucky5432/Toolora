@@ -118,10 +118,10 @@ const suggestionWords={
 19:"graustufen schwarz weiß grayscale bild foto"
 };
 function recommendations(query){
- const q=query.toLocaleLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'');
+ const q=query.toLocaleLowerCase();
  const words=q.split(/[^a-z0-9äöüß]+/).filter(w=>w.length>2);
  if(words.length===0)return [];
- const scored=tools.map(x=>{const hay=(suggestionWords[x.id]||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'');let score=0;words.forEach(w=>{if(hay.includes(w))score+=w.length>5?3:2});if(q.includes('bild')||q.includes('foto')||q.includes('image')){if(['8','9','18','17','31','19'].includes(x.id))score+=2}if(q.includes('pdf')&&x.id>5&&x.id<17)score+=1;return {x,score}}).filter(v=>v.score>0).sort((a,b)=>b.score-a.score);
+ const scored=tools.map(x=>{const hay=(suggestionWords[x.id]||'').toLocaleLowerCase();let score=0;words.forEach(w=>{if(hay.includes(w))score+=w.length>5?3:2});if(q.includes('bild')||q.includes('foto')||q.includes('image')){if(['8','9','18','17','31','19'].includes(x.id))score+=2}if(q.includes('pdf')&&x.id>5&&x.id<17)score+=1;return {x,score}}).filter(v=>v.score>0).sort((a,b)=>b.score-a.score);
  return scored.slice(0,5).map(v=>v.x);
 }
 function renderSuggestions(){
