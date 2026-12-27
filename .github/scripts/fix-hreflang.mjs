@@ -34,18 +34,18 @@ for (const englishSlug of slugs) {
     if (paths.en) alternates.push(`<link rel="alternate" hreflang="x-default" href="${base}en/${paths.en.slug}/">`);
     html = html.replace(/<link[^>]*hreflang=["'][^"']+["'][^>]*>/gi, "");
     // Keep the language picker on the matching translated page, including localized slugs.
-    html = html.replace(/<option\\b([^>]*?)value=(["'])(\\/[a-z]{2}\\/)\[^/]+\\/\\2([^>]*)>/gi, (full, before, quote, prefix, after) => {
+    html = html.replace(/<option\b([^>]*?)value=(["'])(\/[a-z]{2}\/)[^/]+\/\2([^>]*)>/gi, (full, before, quote, prefix, after) => {
       const code = prefix.slice(1, -1);
       return paths[code] ? `<option${before}value=${quote}/${code}/${paths[code].slug}/${quote}${after}>` : full;
     });
     // Keep footer destinations in the same language as the current tool page.
     const privacySlug = { en: "privacy", de: "datenschutz", fr: "privacy", es: "privacy", it: "privacy", pt: "privacy", nl: "privacy", tr: "privacy" }[lang];
     const legalSlug = { en: "imprint", de: "impressum", fr: "mentions-legales", es: "aviso-legal", it: "note-legali", pt: "aviso-legal", nl: "colofon", tr: "yasal-bildirim" }[lang];
-    html = html.replace(/href=["']\\/about\\.html["']/gi, `href="/${lang}/about/"`);
-    html = html.replace(/href=["']\\/privacy\\.html["']/gi, `href="/${lang}/${privacySlug}/"`);
-    html = html.replace(/href=["']\\/(?:imprint|impressum)\\/["']/gi, `href="/${lang}/${legalSlug}/"`);
+    html = html.replace(/href=["']\/about\.html["']/gi, `href="/${lang}/about/"`);
+    html = html.replace(/href=["']\/privacy\.html["']/gi, `href="/${lang}/${privacySlug}/"`);
+    html = html.replace(/href=["']\/(?:imprint|impressum)\/["']/gi, `href="/${lang}/${legalSlug}/"`);
     // Ensure browsers load the corrected language-switching and bottom-ad script.
-    html = html.replace(/tool-landing-launch\\.js\\?v=1/g, "tool-landing-launch.js?v=2");
+    html = html.replace(/tool-landing-launch\.js\?v=1/g, "tool-landing-launch.js?v=2");
     const canonical = /(<link[^>]*rel=["']canonical["'][^>]*>)/i;
     if (!canonical.test(html)) { console.error("Missing canonical; skipped:", target.file); continue; }
     html = html.replace(canonical, "$1" + nl + "    " + alternates.join(nl + "    "));
