@@ -26,36 +26,6 @@ document.querySelectorAll('a[href="/about.html"],a[href="/'+lang+'/about/"]').fo
 document.querySelectorAll('a[href="/privacy.html"],a[href="/'+lang+'/privacy/"],a[href="/de/datenschutz/"]').forEach(a=>a.href=localizedFooter.privacy);
 document.querySelectorAll('a[href="/imprint/"],a[href="/impressum/"]').forEach(a=>a.href=localizedFooter.legal);
 
-const shareCopy={
- en:{title:'Found this tool useful?',text:'Share this free Toolora tool:',share:'Share this tool',whatsapp:'WhatsApp',telegram:'Telegram',copy:'Copy link',copied:'Link copied!'},
- de:{title:'War dieses Tool hilfreich?',text:'Teile dieses kostenlose Tool von Toolora:',share:'Tool teilen',whatsapp:'WhatsApp',telegram:'Telegram',copy:'Link kopieren',copied:'Link kopiert!'},
- fr:{title:'Cet outil vous a aidé ?',text:'Partagez cet outil gratuit de Toolora :',share:'Partager cet outil',whatsapp:'WhatsApp',telegram:'Telegram',copy:'Copier le lien',copied:'Lien copié !'},
- es:{title:'¿Te ha resultado útil esta herramienta?',text:'Comparte esta herramienta gratuita de Toolora:',share:'Compartir herramienta',whatsapp:'WhatsApp',telegram:'Telegram',copy:'Copiar enlace',copied:'¡Enlace copiado!'},
- it:{title:'Questo strumento ti è stato utile?',text:'Condividi questo strumento gratuito di Toolora:',share:'Condividi strumento',whatsapp:'WhatsApp',telegram:'Telegram',copy:'Copia link',copied:'Link copiato!'},
- pt:{title:'Esta ferramenta foi útil?',text:'Partilhe esta ferramenta gratuita da Toolora:',share:'Partilhar ferramenta',whatsapp:'WhatsApp',telegram:'Telegram',copy:'Copiar link',copied:'Link copiado!'},
- nl:{title:'Was deze tool nuttig?',text:'Deel deze gratis Toolora-tool:',share:'Deel deze tool',whatsapp:'WhatsApp',telegram:'Telegram',copy:'Link kopiëren',copied:'Link gekopieerd!'},
- tr:{title:'Bu araç işinize yaradı mı?',text:'Bu ücretsiz Toolora aracını paylaşın:',share:'Aracı paylaş',whatsapp:'WhatsApp',telegram:'Telegram',copy:'Bağlantıyı kopyala',copied:'Bağlantı kopyalandı!'}
-};
-const copy=shareCopy[lang]||shareCopy.en;
-if(tool&&!document.querySelector('.toolora-share')){
- const share=document.createElement('section');share.className='toolora-share';
- share.style.cssText='max-width:900px;margin:24px auto 30px;padding:20px;border:1px solid rgba(120,160,220,.28);border-radius:16px;background:rgba(20,38,75,.07);text-align:center';
- const heading=document.createElement('h2');heading.textContent=copy.title;heading.style.cssText='font-size:18px;margin:0 0 5px';
- const desc=document.createElement('p');desc.textContent=copy.text;desc.style.cssText='margin:0 0 14px;font-size:14px;opacity:.82';
- const actions=document.createElement('div');actions.style.cssText='display:flex;gap:9px;justify-content:center;flex-wrap:wrap';
- const shareUrl=new URL(location.href);shareUrl.search='';shareUrl.hash='';shareUrl.searchParams.set('ref','share');
- const url=shareUrl.toString();
- const pageTitle=document.querySelector('h1')?.textContent?.trim()||'Toolora';
- const message=pageTitle+' — '+copy.text+' '+url;
- const makeButton=(label,href,primary=false)=>{const a=document.createElement(href?'a':'button');a.textContent=label;a.style.cssText='display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:9px 15px;border-radius:10px;border:1px solid rgba(100,140,210,.4);background:'+(primary?'#2563eb':'transparent')+';color:inherit;font:600 14px system-ui;text-decoration:none;cursor:pointer';if(href){a.href=href;a.target='_blank';a.rel='noopener noreferrer';}return a;};
- const native=makeButton(copy.share,null,true);native.addEventListener('click',async()=>{if(navigator.share){try{await navigator.share({title:pageTitle,text:copy.text,url});}catch(e){if(e.name!=='AbortError'){} }}else{try{await navigator.clipboard.writeText(url);native.textContent=copy.copied;}catch(e){native.textContent=url;}}});
- const wa=makeButton(copy.whatsapp,'https://wa.me/?text='+encodeURIComponent(message));
- const tg=makeButton(copy.telegram,'https://t.me/share/url?url='+encodeURIComponent(url)+'&text='+encodeURIComponent(pageTitle));
- const cp=makeButton(copy.copy,null);cp.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(url);cp.textContent=copy.copied;}catch(e){const field=document.createElement('textarea');field.value=url;field.style.position='fixed';field.style.opacity='0';document.body.appendChild(field);field.select();try{document.execCommand('copy');cp.textContent=copy.copied;}catch(_){cp.textContent=url;}field.remove();}});
- actions.append(native,wa,tg,cp);share.append(heading,desc,actions);
- const main=document.querySelector('main');const cta=main?.querySelector('a.cta');
- if(cta)cta.insertAdjacentElement('afterend',share);else if(main)main.appendChild(share);
-}
 
 const picker=document.querySelector('.language-picker select');
 if(picker){
