@@ -57,6 +57,7 @@
     if(id==='heic-to-jpg')fields='<label>HEIC / HEIF photos<input id="x-file" type="file" accept=".heic,.heif,image/heic,image/heif" multiple></label><small>Select multiple photos. The converted JPG files will be packed into one ZIP archive.</small>';
     if(id==='url-to-mp3')fields='<label>Direct audio URL<input id="x-audio-url" type="url" inputmode="url" placeholder="https://example.com/audio.wav"></label><small>Direct links to audio files only. The source must allow browser access (CORS).</small>';
     if(['pdf-compress','pdf-rotate','pdf-sign','pdf-to-jpg'].includes(id)) fields='<label>PDF file<input id="x-file" type="file" accept="application/pdf"></label>';
+    if(id==='pdf-to-jpg')fields+='<label>Image quality<select id="x-pdf-jpg-quality"><option value="1">Standard – smaller files</option><option value="1.5" selected>High – recommended</option><option value="2">Very high – larger files</option></select></label><small>Every page is exported as a JPG. All pages are bundled into one ZIP file.</small>';
     if(id==='pdf-compress')fields+='<label>Compression quality<select id="x-compress-quality"><option value="strong">Strong – smallest file</option><option value="balanced" selected>Balanced – recommended</option><option value="high">High – better clarity</option></select></label><p>Important: this method converts pages into images to reduce file size. Text will no longer be selectable or searchable.</p>';
     if(id==='pdf-rotate')fields+='<label>Rotation<select id="x-rotation"><option value="90">90° clockwise</option><option value="180">180°</option><option value="270">270° clockwise</option></select></label><label>Pages to rotate<input id="x-rotate-pages" type="text" value="all" placeholder="all or 1-3, 5"></label><small>Enter all or page numbers/ranges, for example 1-3, 5.</small>';
     if(id==='pdf-sign')fields='<p>Upload a signature image or draw with your finger or stylus. Then drag it onto the PDF.</p><label>PDF file<input id="x-file" type="file" accept="application/pdf"></label><label>Upload signature (PNG/JPG)<input id="x-sign-image" type="file" accept="image/png,image/jpeg"></label><div class="signature-pad-wrap"><strong>Or draw your signature</strong><canvas id="x-sign-pad" width="700" height="220" aria-label="Draw your signature"></canvas><button type="button" class="secondary" id="x-sign-clear">Clear signature</button></div><div class="signature-editor-controls"><label>PDF page<input id="x-sign-page" type="number" min="1" value="1"></label><button type="button" class="secondary" id="x-sign-preview">Load PDF preview</button></div><label>Signature size <input id="x-sign-size" type="range" min="8" max="55" value="24"></label><div id="x-sign-stage" class="signature-stage"><p>Choose a PDF and load its preview.</p></div>';
@@ -291,11 +292,15 @@
         await loadExternal('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',()=>!!window.pdfjsLib?.getDocument);
         await loadExternal('https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js',()=>!!window.JSZip);
         window.pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
-        const pdf=await window.pdfjsLib.getDocument({data}).promise,zip=new window.JSZip();
+        const pdf=await window.pdfjsLib.getDocument({data}).promise,zip=new window.JSZip(),scale=Number(document.getElementById('x-pdf-jpg-quality').value);
+        if(![1,1.5,2].includes(scale))throw Error('Choose a supported image quality.');
+        if(pdf.numPages>100)throw Error('This PDF has more than 100 pages. Split it into smaller files first.');
+        let totalPixels=0;
         for(let pageNo=1;pageNo<=pdf.numPages;pageNo++){
-          const page=await pdf.getPage(pageNo),viewport=page.getViewport({scale:1.5}),canvas=document.createElement('canvas');
+          status.textContent='Converting page '+pageNo+' of '+pdf.numPages+'…';
+          const page=await pdf.getPage(pageNo),viewport=page.getViewport({scale}),canvas=document.createElement('canvas');
           canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);
-          if(canvas.width*canvas.height>40000000){canvas.width=0;canvas.height=0;page.cleanup();throw Error('Page '+pageNo+' is too large to convert safely.');}
+          totalPixels+=canvas.width*canvas.height;if(canvas.width*canvas.height>24000000||totalPixels>120000000){canvas.width=0;canvas.height=0;page.cleanup();throw Error('This PDF is too large to convert safely at the selected quality. Choose Standard quality or split the PDF.');}
           try{
             const context=canvas.getContext('2d');if(!context)throw Error('Could not create an image canvas for page '+pageNo+'.');
             await page.render({canvasContext:context,viewport}).promise;
