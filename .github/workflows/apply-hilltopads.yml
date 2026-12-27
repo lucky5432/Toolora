@@ -1,0 +1,32 @@
+name: Apply shared HilltopAds loader
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/scripts/apply-hilltopads.mjs'
+permissions:
+  contents: write
+jobs:
+  apply-loader:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Apply loader to public pages
+        run: node .github/scripts/apply-hilltopads.mjs
+      - name: Commit changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add '*.html' ':(glob)**/*.html'
+          if git diff --cached --quiet; then
+            echo "No HTML changes needed."
+          else
+            git commit -m "Load HilltopAds consistently on public pages"
+            git push origin HEAD:main
+          fi
