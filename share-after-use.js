@@ -33,7 +33,7 @@ function showShare(){
  const workspace=document.querySelector('.workspace')||document.querySelector('#advanced-tool-panel')?.parentElement||document.querySelector('main');
  if(workspace)workspace.append(section);
 }
-function successText(value){return /(?:^|\\s)(?:done|updated|generated locally|password generated|ready to download|download the|copied to clipboard|fertig|erstellt|wurde kopiert|ergebnis herunterladen|terminé|listo|completato|concluído|klaar|oluşturuldu)(?=[.!,:;\\s]|$)/i.test(value||'');}
+function successText(value){return /(?:^|\s)(?:done|updated|generated locally|password generated|ready to download|download the|copied to clipboard|fertig|erstellt|wurde kopiert|ergebnis herunterladen|terminé|listo|completato|concluído|klaar|oluşturuldu)(?=[.!,:;\s]|$)/i.test(value||'');}
 const seen=new WeakMap();
 const scan=()=>document.querySelectorAll('#message,#advanced-status,[role="status"],#x-status,.tool-status').forEach(el=>{const value=(el.textContent||'').trim();if(value&&value!==seen.get(el)){seen.set(el,value);if(successText(value))showShare();}});
 new MutationObserver(scan).observe(document.documentElement,{subtree:true,childList:true,characterData:true});
