@@ -75,7 +75,7 @@
         'pdf-merge':['mergeTitle','mergeDesc',['pdfFiles']],
         'pdf-split':['splitTitle','splitDesc',['pdfFiles','first','last']],
         'image-compress':['compressTitle','compressText',['imageFile','quality','format']],
-        'image-resize':['resizeTitle','resizeText',['imageFile','width','height','keep']],
+        'image-resize':['resizeTitle','resizeText',['imageFile',null,'width','height','keep']],
         'qr':['qrTitle','qrText',['textUrl','size']],
         'password':['passwordTitle','passwordText',['length','upper','lower','numbers','symbols','generated']]
       }[id];
