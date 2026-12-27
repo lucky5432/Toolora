@@ -29,9 +29,31 @@
     if(id==='pdf-merge')shell('Merge PDF files','Select two or more PDFs, then change their order before merging. Files stay on your device.',fileField('files','PDF files',true,'.pdf')+'<div id="merge-file-list" class="merge-file-list" aria-live="polite"></div>');
     if(id==='pdf-split')shell('Split PDF','Extract one or more page ranges. Examples: 1-3, 5, 8-10. Page numbers start at 1.',fileField('file','PDF file',false,'.pdf')+'<label>Pages or ranges<input id="page-ranges" type="text" inputmode="text" value="1" placeholder="1-3, 5, 8-10"></label><p class="advanced-hint">Separate pages and ranges with commas.</p>');
     if(id==='image-compress')shell('Compress an image','Choose an image and output quality. Processing stays on your device.',fileField('file','Image file',false,'image/*')+'<div id="compress-preview" class="image-compress-preview" aria-live="polite">Choose an image to preview it here.</div><label>Quality <output id="quality-value">75%</output><input id="quality" type="range" min="10" max="95" value="75"></label><label>Output format<select id="format"><option value="image/webp">WebP (small file)</option><option value="image/jpeg">JPEG</option><option value="image/png">PNG (lossless)</option></select></label>');
-    if(id==='image-resize')shell('Resize an image','Set the new dimensions in pixels. The aspect ratio can be preserved.',fileField('file','Image file',false,'image/*')+'<label>Width (px)<input id="width" type="number" min="1" max="12000" value="800"></label><label>Height (px)<input id="height" type="number" min="1" max="12000" value="600"></label><label><input id="keep" type="checkbox" checked> Keep aspect ratio</label>');
-    if(id==='qr')shell('Create a QR code','Generate a QR code from a URL or any short text. Save it as a PNG.','<label>Text or URL<textarea id="qr-text" rows="3" placeholder="https://example.com"></textarea></label><label>Size<select id="qr-size"><option value="192">192 × 192</option><option value="256" selected>256 × 256</option><option value="512">512 × 512</option></select></label>');
+    if(id==='image-resize')shell('Resize an image','Preview the image, choose a common size or enter custom pixel dimensions. The aspect ratio can be preserved.',fileField('file','Image file',false,'image/*')+'<div id="resize-preview" class="image-compress-preview">Choose an image to preview it here.</div><label>Preset<select id="resize-preset"><option value="custom">Custom dimensions</option><option value="social-square">Social square · 1080 × 1080</option><option value="instagram-portrait">Portrait · 1080 × 1350</option><option value="hd">HD · 1920 × 1080</option><option value="web">Web image · 1200 × 800</option><option value="thumbnail">Thumbnail · 640 × 360</option></select></label><label>Width (px)<input id="width" type="number" min="1" max="12000" value="800"></label><label>Height (px)<input id="height" type="number" min="1" max="12000" value="600"></label><label><input id="keep" type="checkbox" checked> Keep aspect ratio</label><p id="resize-estimate" class="advanced-hint">Select an image to see its original dimensions.</p>');
+    if(id==='qr')shell('Create a QR code','Generate a QR code from a URL or any short text. Customize its size, colors and error correction. Save it as a PNG.','<label>Text or URL<textarea id="qr-text" rows="3" placeholder="https://example.com"></textarea></label><label>Size<select id="qr-size"><option value="192">192 × 192</option><option value="256" selected>256 × 256</option><option value="512">512 × 512</option></select></label><div class="qr-color-options"><label>Foreground color<input id="qr-dark" type="color" value="#000000"></label><label>Background color<input id="qr-light" type="color" value="#ffffff"></label></div><label>Error correction<select id="qr-correction"><option value="L">Low · smallest code</option><option value="M" selected>Medium · recommended</option><option value="Q">Quartile · more resilient</option><option value="H">High · most resilient</option></select></label><small>For reliable scanning, keep strong contrast between foreground and background.</small>');
     if(id==='password')shell('Strong password generator','Choose your options and generate a password. It is created locally on your device.','<label>Length<input id="length" type="number" min="8" max="128" value="20"></label><div class="password-options"><label><input id="upper" type="checkbox" checked> Uppercase letters</label><label><input id="lower" type="checkbox" checked> Lowercase letters</label><label><input id="numbers" type="checkbox" checked> Numbers</label><label><input id="symbols" type="checkbox" checked> Symbols</label></div><label>Generated password<input id="password-result" type="text" readonly autocomplete="off" spellcheck="false" placeholder="Your password will appear here"></label>','Generate password');
+    if(id==='image-resize'){
+      const input=$('#file',panel),preview=$('#resize-preview',panel),preset=$('#resize-preset',panel),width=$('#width',panel),height=$('#height',panel),keep=$('#keep',panel),estimate=$('#resize-estimate',panel);
+      let sourceWidth=0,sourceHeight=0,previewUrl=null;
+      const updateEstimate=()=>{const w=Number(width.value),h=Number(height.value);estimate.textContent=sourceWidth?'Original: '+sourceWidth+' × '+sourceHeight+' px · Output: '+(Number.isFinite(w)&&Number.isFinite(h)?w+' × '+h+' px':'Enter valid dimensions.'):'Select an image to see its original dimensions.';};
+      input.addEventListener('change',()=>{
+        if(previewUrl)URL.revokeObjectURL(previewUrl);
+        previewUrl=null;preview.innerHTML='';sourceWidth=sourceHeight=0;
+        const file=input.files?.[0];if(!file){preview.textContent='Choose an image to preview it here.';updateEstimate();return;}
+        if(!file.type.startsWith('image/')||file.size>40*1024*1024){preview.textContent='Choose a supported image up to 40 MB.';return;}
+        previewUrl=URL.createObjectURL(file);const img=document.createElement('img');img.alt='Image resize preview';img.src=previewUrl;img.style.cssText='display:block;max-width:100%;max-height:240px;object-fit:contain;border-radius:8px;margin:auto';
+        img.onload=()=>{sourceWidth=img.naturalWidth;sourceHeight=img.naturalHeight;width.value=sourceWidth;height.value=sourceHeight;updateEstimate();};
+        const meta=document.createElement('p');meta.textContent=file.name+' · '+(file.size/1024).toFixed(1)+' KB';preview.append(img,meta);
+      });
+      preset.addEventListener('change',()=>{
+        const sizes={'social-square':[1080,1080],'instagram-portrait':[1080,1350],'hd':[1920,1080],'web':[1200,800],'thumbnail':[640,360]};
+        const size=sizes[preset.value];if(!size)return;
+        [width.value,height.value]=size;keep.checked=false;updateEstimate();
+      });
+      width.addEventListener('input',()=>{if(keep.checked&&sourceWidth)height.value=Math.max(1,Math.round(Number(width.value)*sourceHeight/sourceWidth));preset.value='custom';updateEstimate();});
+      height.addEventListener('input',()=>{if(!keep.checked)preset.value='custom';updateEstimate();});
+      keep.addEventListener('change',()=>{if(keep.checked&&sourceWidth)height.value=Math.max(1,Math.round(Number(width.value)*sourceHeight/sourceWidth));updateEstimate();});
+    }
     if(id==='image-compress'){
       const input=$('#file',panel),preview=$('#compress-preview',panel),quality=$('#quality',panel);
       let previewUrl=null;
@@ -145,7 +167,7 @@
           if(active==='image-resize'){
             w=Number($('#width',panel).value);h=Number($('#height',panel).value);
             if(!Number.isInteger(w)||!Number.isInteger(h)||w<1||h<1||w>12000||h>12000)throw Error('Enter whole-number dimensions between 1 and 12,000 pixels.');
-            if($('#keep',panel).checked)h=Math.max(1,Math.round(w*img.naturalHeight/img.naturalWidth));
+            if($('#keep',panel).checked){h=Math.max(1,Math.round(w*img.naturalHeight/img.naturalWidth));if(h>12000){h=12000;w=Math.max(1,Math.round(h*img.naturalWidth/img.naturalHeight));}}
           }
           if(w*h>40000000)throw Error('The output image would be too large to process safely (maximum 40 megapixels).');
           canvas.width=w;canvas.height=h;
@@ -166,7 +188,7 @@
         const size=Number($('#qr-size',panel).value);if(![192,256,512].includes(size))throw Error('Choose a supported QR code size.');
         await loadScript('https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js',()=>!!window.QRCode&&!!window.QRCode.CorrectLevel);
         const box=$('#advanced-preview',panel);box.innerHTML='';
-        try{new window.QRCode(box,{text,width:size,height:size,correctLevel:window.QRCode.CorrectLevel.M});}
+        const level={L:window.QRCode.CorrectLevel.L,M:window.QRCode.CorrectLevel.M,Q:window.QRCode.CorrectLevel.Q,H:window.QRCode.CorrectLevel.H}[$('#qr-correction',panel).value];if(!level)throw Error('Choose a valid error correction level.');const dark=$('#qr-dark',panel).value,light=$('#qr-light',panel).value;if(dark.toLowerCase()===light.toLowerCase())throw Error('Choose different foreground and background colors.');try{new window.QRCode(box,{text,width:size,height:size,colorDark:dark,colorLight:light,correctLevel:level});}
         catch(_){throw Error('The QR code could not be generated. Try shorter text.');}
         const canvas=$('canvas',box);if(!canvas)throw Error('QR code could not be generated in this browser.');
         if(typeof canvas.toBlob!=='function')throw Error('PNG export is not supported by this browser.');
