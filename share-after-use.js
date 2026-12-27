@@ -25,7 +25,7 @@ function showShare(){
  const p=document.createElement('p');p.textContent=t.text;p.style.cssText='margin:0 0 13px;font-size:14px;opacity:.85';
  const row=document.createElement('div');row.style.cssText='display:flex;gap:9px;justify-content:center;flex-wrap:wrap';
  const mk=(label,href,primary)=>{const el=document.createElement(href?'a':'button');el.textContent=label;el.style.cssText='display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:9px 15px;border-radius:10px;border:1px solid rgba(100,140,210,.4);background:'+(primary?'#2563eb':'transparent')+';color:inherit;font:600 14px system-ui;text-decoration:none;cursor:pointer';if(href){el.href=href;el.target='_blank';el.rel='noopener noreferrer';}return el;};
- const native=mk(t.share,null,true);native.addEventListener('click',async()=>{if(navigator.share){try{await navigator.share({title,text:t.text,url:url.href});}catch(e){}}else{try{await navigator.clipboard.writeText(url.href);native.textContent=t.done;}catch(e){native.textContent=url.href;}}});
+ const native=mk(t.share,null,true);native.addEventListener('click',async()=>{if(navigator.share){try{await navigator.share({title:title,text:t.text,url:url.href});}catch(e){}}else{try{await navigator.clipboard.writeText(url.href);native.textContent=t.done;}catch(e){native.textContent=url.href;}}});
  const wa=mk(t.wa,'https://wa.me/?text='+encodeURIComponent(title+' — '+t.text+' '+url.href));
  const tg=mk(t.tg,'https://t.me/share/url?url='+encodeURIComponent(url.href)+'&text='+encodeURIComponent(title));
  const cp=mk(t.copy,null);cp.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(url.href);cp.textContent=t.done;}catch(e){cp.textContent=url.href;}});
@@ -37,5 +37,5 @@ function successText(value){return /\b(done\.?|updated\.?|generated locally\.?|p
 const seen=new WeakMap();
 const scan=()=>document.querySelectorAll('#message,#advanced-status,[role="status"],#x-status,.tool-status').forEach(el=>{const value=(el.textContent||'').trim();if(value&&value!==seen.get(el)){seen.set(el,value);if(successText(value))showShare();}});
 new MutationObserver(scan).observe(document.documentElement,{subtree:true,childList:true,characterData:true});
-document.addEventListener('click',e=>{const b=e.target.closest('#run,#advanced-run,#extra-run,[data-run-tool]');if(b)setTimeout(scan,250);},true);
+document.addEventListener('click',e=>{const b=e.target.closest('#run,#advanced-run,#extra-run,#x-run,[data-run-tool]');if(b)setTimeout(scan,250);},true);
 })();
