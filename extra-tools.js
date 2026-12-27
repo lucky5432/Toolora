@@ -57,6 +57,7 @@
     if(id==='heic-to-jpg')fields='<label>HEIC / HEIF image<input id="x-file" type="file" accept=".heic,.heif,image/heic,image/heif"></label>';
     if(id==='url-to-mp3')fields='<label>Direct audio URL<input id="x-audio-url" type="url" inputmode="url" placeholder="https://example.com/audio.wav"></label><small>Direct links to audio files only. The source must allow browser access (CORS).</small>';
     if(['pdf-compress','pdf-rotate','pdf-sign','pdf-to-jpg'].includes(id)) fields='<label>PDF file<input id="x-file" type="file" accept="application/pdf"></label>';
+    if(id==='pdf-compress')fields+='<label>Compression quality<select id="x-compress-quality"><option value="strong">Strong – smallest file</option><option value="balanced" selected>Balanced – recommended</option><option value="high">High – better clarity</option></select></label><p>Important: this method converts pages into images to reduce file size. Text will no longer be selectable or searchable.</p>';
     if(id==='pdf-rotate')fields+='<label>Rotation<select id="x-rotation"><option value="90">90° clockwise</option><option value="180">180°</option><option value="270">270° clockwise</option></select></label><label>Pages to rotate<input id="x-rotate-pages" type="text" value="all" placeholder="all or 1-3, 5"></label><small>Enter all or page numbers/ranges, for example 1-3, 5.</small>';
     if(id==='pdf-sign')fields='<p>Upload a signature image or draw with your finger or stylus. Then drag it onto the PDF.</p><label>PDF file<input id="x-file" type="file" accept="application/pdf"></label><label>Upload signature (PNG/JPG)<input id="x-sign-image" type="file" accept="image/png,image/jpeg"></label><div class="signature-pad-wrap"><strong>Or draw your signature</strong><canvas id="x-sign-pad" width="700" height="220" aria-label="Draw your signature"></canvas><button type="button" class="secondary" id="x-sign-clear">Clear signature</button></div><div class="signature-editor-controls"><label>PDF page<input id="x-sign-page" type="number" min="1" value="1"></label><button type="button" class="secondary" id="x-sign-preview">Load PDF preview</button></div><label>Signature size <input id="x-sign-size" type="range" min="8" max="55" value="24"></label><div id="x-sign-stage" class="signature-stage"><p>Choose a PDF and load its preview.</p></div>';
     if(id==='jpg-to-pdf')fields='<label>JPG or PNG images<input id="x-file" type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png" multiple></label>';
@@ -231,11 +232,17 @@
         const {PDFDocument,degrees}=await lib(),pdf=await PDFDocument.load(data,{updateMetadata:false});
         if(!pdf.getPageCount())throw Error('The PDF does not contain any pages.');
         if(id==='pdf-compress'){
-          const bytes=await pdf.save({useObjectStreams:true}),blob=new Blob([bytes],{type:'application/pdf'});
-          save(blob,'toolora-optimized.pdf');
-          const delta=f.size-blob.size;
-          status.textContent=delta>0?'Optimized PDF: '+(delta/1024).toFixed(1)+' KB smaller. Structural optimization only; embedded images are not recompressed.':'The re-saved PDF is '+(Math.abs(delta)/1024).toFixed(1)+' KB larger. Embedded images are not recompressed.';
-          return;
+          const quality=document.getElementById('x-compress-quality').value,settings={strong:{scale:.85,jpeg:.48,label:'Strong'},balanced:{scale:1,jpeg:.66,label:'Balanced'},high:{scale:1.35,jpeg:.84,label:'High quality'}}[quality];if(!settings)throw Error('Choose a compression quality.');
+          status.textContent='Compressing pages… this may take a moment.';
+          await loadExternal('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js',()=>!!window.pdfjsLib?.getDocument);window.pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+          const source=await window.pdfjsLib.getDocument({data}).promise,out=await PDFDocument.create();let totalPixels=0;
+          for(let pageNo=1;pageNo<=source.numPages;pageNo++){
+            const srcPage=await source.getPage(pageNo),viewport=srcPage.getViewport({scale:settings.scale}),canvas=document.createElement('canvas');canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);
+            const pixels=canvas.width*canvas.height;totalPixels+=pixels;if(pixels>24000000||totalPixels>120000000){canvas.width=0;canvas.height=0;srcPage.cleanup();throw Error('This PDF is too large to safely compress in your browser at this quality. Try Strong quality or split the PDF.');}
+            try{const ctx=canvas.getContext('2d');if(!ctx)throw Error('Could not create a page canvas.');await srcPage.render({canvasContext:ctx,viewport}).promise;const blob=await new Promise(ok=>canvas.toBlob(ok,'image/jpeg',settings.jpeg));if(!blob)throw Error('Could not compress page '+pageNo+'.');const jpg=await out.embedJpg(await blob.arrayBuffer()),page=out.addPage([viewport.width/settings.scale,viewport.height/settings.scale]);page.drawImage(jpg,{x:0,y:0,width:page.getWidth(),height:page.getHeight()});}finally{canvas.width=0;canvas.height=0;srcPage.cleanup();}
+          }
+          const bytes=await out.save({useObjectStreams:true}),blob=new Blob([bytes],{type:'application/pdf'});save(blob,'toolora-compressed.pdf');const delta=f.size-blob.size,pct=f.size?delta/f.size*100:0;
+          status.textContent=(delta>0?'Reduced by '+pct.toFixed(1)+'% ('+(delta/1024).toFixed(1)+' KB saved). ':'Result is '+Math.abs(pct).toFixed(1)+'% larger. ')+settings.label+' quality. Note: pages are converted to images; selectable text, links, forms and document layers are not preserved.';return;
         }
         if(id==='pdf-rotate'){
           const deg=Number(document.getElementById('x-rotation').value),raw=document.getElementById('x-rotate-pages').value.trim().toLowerCase(),count=pdf.getPageCount();
