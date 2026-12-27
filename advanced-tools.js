@@ -28,10 +28,25 @@
     const titleKeys={'pdf-merge':'pdfMerge','pdf-split':'pdfSplit','image-compress':'compress','image-resize':'resize','qr':'qr','password':'password'};$('#tool-title').textContent=window.TooloraI18n?.t(titleKeys[id])||titles[id];
     if(id==='pdf-merge')shell('Merge PDF files','Select two or more PDFs, then change their order before merging. Files stay on your device.',fileField('files','PDF files',true,'.pdf')+'<div id="merge-file-list" class="merge-file-list" aria-live="polite"></div>');
     if(id==='pdf-split')shell('Split PDF','Extract one or more page ranges. Examples: 1-3, 5, 8-10. Page numbers start at 1.',fileField('file','PDF file',false,'.pdf')+'<label>Pages or ranges<input id="page-ranges" type="text" inputmode="text" value="1" placeholder="1-3, 5, 8-10"></label><p class="advanced-hint">Separate pages and ranges with commas.</p>');
-    if(id==='image-compress')shell('Compress an image','Choose an image and output quality. Processing stays on your device.',fileField('file','Image file',false,'image/*')+'<label>Quality <output id="quality-value">75%</output><input id="quality" type="range" min="10" max="95" value="75"></label><label>Output format<select id="format"><option value="image/webp">WebP (small file)</option><option value="image/jpeg">JPEG</option><option value="image/png">PNG (lossless)</option></select></label>');
+    if(id==='image-compress')shell('Compress an image','Choose an image and output quality. Processing stays on your device.',fileField('file','Image file',false,'image/*')+'<div id="compress-preview" class="image-compress-preview" aria-live="polite">Choose an image to preview it here.</div><label>Quality <output id="quality-value">75%</output><input id="quality" type="range" min="10" max="95" value="75"></label><label>Output format<select id="format"><option value="image/webp">WebP (small file)</option><option value="image/jpeg">JPEG</option><option value="image/png">PNG (lossless)</option></select></label>');
     if(id==='image-resize')shell('Resize an image','Set the new dimensions in pixels. The aspect ratio can be preserved.',fileField('file','Image file',false,'image/*')+'<label>Width (px)<input id="width" type="number" min="1" max="12000" value="800"></label><label>Height (px)<input id="height" type="number" min="1" max="12000" value="600"></label><label><input id="keep" type="checkbox" checked> Keep aspect ratio</label>');
     if(id==='qr')shell('Create a QR code','Generate a QR code from a URL or any short text. Save it as a PNG.','<label>Text or URL<textarea id="qr-text" rows="3" placeholder="https://example.com"></textarea></label><label>Size<select id="qr-size"><option value="192">192 × 192</option><option value="256" selected>256 × 256</option><option value="512">512 × 512</option></select></label>');
     if(id==='password')shell('Strong password generator','Choose your options and generate a password. It is created locally on your device.','<label>Length<input id="length" type="number" min="8" max="128" value="20"></label><div class="password-options"><label><input id="upper" type="checkbox" checked> Uppercase letters</label><label><input id="lower" type="checkbox" checked> Lowercase letters</label><label><input id="numbers" type="checkbox" checked> Numbers</label><label><input id="symbols" type="checkbox" checked> Symbols</label></div><label>Generated password<input id="password-result" type="text" readonly autocomplete="off" spellcheck="false" placeholder="Your password will appear here"></label>','Generate password');
+    if(id==='image-compress'){
+      const input=$('#file',panel),preview=$('#compress-preview',panel),quality=$('#quality',panel);
+      let previewUrl=null;
+      quality.addEventListener('input',()=>$('#quality-value',panel).textContent=quality.value+'%');
+      input.addEventListener('change',()=>{
+        if(previewUrl)URL.revokeObjectURL(previewUrl);
+        previewUrl=null;preview.innerHTML='';
+        const file=input.files?.[0];if(!file){preview.textContent='Choose an image to preview it here.';return;}
+        if(!file.type.startsWith('image/')||file.size>40*1024*1024){preview.textContent='Choose a supported image up to 40 MB.';return;}
+        previewUrl=URL.createObjectURL(file);
+        const img=document.createElement('img');img.alt='Original image preview';img.src=previewUrl;img.style.cssText='display:block;max-width:100%;max-height:260px;object-fit:contain;border-radius:8px;margin:auto';
+        const meta=document.createElement('p');meta.textContent='Original: '+(file.size/1024).toFixed(1)+' KB';
+        preview.append(img,meta);
+      });
+    }
     const tr=window.TooloraI18n?.t;
     if(tr){
       const map={
@@ -141,7 +156,7 @@
           if(!blob)throw Error('Could not create the image. Try JPEG or WebP.');
           if(blob.type!==type)throw Error('This browser does not support the selected output format. Choose another format.');
           const ext=type==='image/jpeg'?'jpg':type==='image/webp'?'webp':'png';download(blob,'toolora-image.'+ext);
-          status('Done. Original: '+(f.size/1024).toFixed(1)+' KB · New: '+(blob.size/1024).toFixed(1)+' KB'+(type==='image/png'?' · PNG is lossless; quality setting does not apply.':''));
+          status('Done. Original: '+(f.size/1024).toFixed(1)+' KB · New: '+(blob.size/1024).toFixed(1)+' KB · '+(blob.size<f.size?((100-(blob.size/f.size*100)).toFixed(1)+'% smaller'):(blob.size>f.size?((blob.size/f.size*100-100).toFixed(1)+'% larger'):'same size') )+(type==='image/png'?' · PNG is lossless; quality setting does not apply.':''));
         }finally{canvas.width=0;canvas.height=0;img.src='';URL.revokeObjectURL(url);}
         return;
       }
