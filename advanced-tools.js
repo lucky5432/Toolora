@@ -253,6 +253,7 @@
         $('#password-result',panel).value=chars.join('');$('#advanced-download',panel).hidden=true;status('Password generated locally.');return;
       }
       status('Done. Your file is ready to download.');
+      if(active==='pdf-merge'||active==='pdf-split') window.TooloraShowShare?.();
     }catch(e){status(e.message||'Something went wrong.');}
     finally{btn.disabled=false;}
   }
