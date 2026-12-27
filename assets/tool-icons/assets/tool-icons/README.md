@@ -1,1 +1,0 @@
-Toolora Icons
