@@ -4,3 +4,6 @@
 /* Tool explanations in every workspace language */
 .tool-card{align-items:flex-start}.tool-info{min-width:0;flex:1}.tool-info>a{align-items:flex-start}.tool-description{margin:7px 0 0 46px;color:var(--muted);font-size:12px;line-height:1.45}.tool-card>button{flex:0 0 28px;margin-top:2px}@media(max-width:700px){.tool-description{margin-left:44px}}
 .workflow-suggestions{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 14px;padding:12px;border:1px solid rgba(90,161,255,.2);border-radius:12px;background:rgba(10,27,58,.65)}.workflow-suggestions[hidden]{display:none}.suggestion-label{flex:0 0 100%;margin:0 0 2px;color:var(--muted);font-size:12px}.suggestion-chip{border:1px solid rgba(105,177,255,.28);border-radius:999px;background:#132c56;color:#eaf3ff;padding:9px 13px;font:600 13px system-ui;cursor:pointer}.suggestion-chip:hover{border-color:#35cfff;background:#1b3b70}
+
+/* Shared vector icons in the workspace */
+.tool-symbol svg{display:block;width:22px;height:22px;overflow:visible}.tool-chip .tool-symbol svg{width:19px;height:19px}.saved-step .tool-symbol svg{width:18px;height:18px}
