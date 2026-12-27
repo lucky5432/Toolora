@@ -14,7 +14,7 @@ const slug=parts.length>1?parts[1]:(parts[0]||'');
 const canonicalSlug=reverseAliases[currentLang+'/'+slug]||slug;
 const tool=p.get('tool')||known[location.pathname]||known['/en/'+canonicalSlug+'/'];const adSrc='//imperturbablemodel.com/b/XHV_sZd.Gglo0cYzWIcQ/keAm/9zuKZCUeloktPhTkc/3INuz/Qr5FN_Dvk_tONJzZcK3ANFDIkp1/MIwv';if(!document.querySelector('script[src*="imperturbablemodel.com"]')){const ad=document.createElement('script');ad.async=true;ad.src=adSrc;ad.referrerPolicy='no-referrer-when-downgrade';document.body.appendChild(ad);}if(!tool)return;
 const lang=currentLang;
-const href='/'+lang+'/?tool='+encodeURIComponent(tool)+'&lang='+encodeURIComponent(lang)+'#tools';
+const href='/?tool='+encodeURIComponent(tool)+'&lang='+encodeURIComponent(lang)+'#tools';
 document.querySelectorAll('main a[href*="#tools"],main a[href="/#tools"]').forEach(a=>{a.href=href});
 const cta=document.querySelector('main a.cta');if(cta)cta.href=href;
 const localizedFooter={
