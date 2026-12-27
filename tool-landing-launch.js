@@ -17,6 +17,14 @@ const lang=currentLang;
 const href='/'+lang+'/?tool='+encodeURIComponent(tool)+'&lang='+encodeURIComponent(lang)+'#tools';
 document.querySelectorAll('main a[href*="#tools"],main a[href="/#tools"]').forEach(a=>{a.href=href});
 const cta=document.querySelector('main a.cta');if(cta)cta.href=href;
+const localizedFooter={
+  about:'/'+lang+'/about/',
+  privacy:{en:'/en/privacy/',de:'/de/datenschutz/',fr:'/fr/privacy/',es:'/es/privacy/',it:'/it/privacy/',pt:'/pt/privacy/',nl:'/nl/privacy/',tr:'/tr/privacy/'}[lang],
+  legal:{en:'/en/imprint/',de:'/de/impressum/',fr:'/fr/mentions-legales/',es:'/es/aviso-legal/',it:'/it/note-legali/',pt:'/pt/aviso-legal/',nl:'/nl/colofon/',tr:'/tr/yasal-bildirim/'}[lang]
+};
+document.querySelectorAll('a[href="/about.html"],a[href="/'+lang+'/about/"]').forEach(a=>a.href=localizedFooter.about);
+document.querySelectorAll('a[href="/privacy.html"],a[href="/'+lang+'/privacy/"],a[href="/de/datenschutz/"]').forEach(a=>a.href=localizedFooter.privacy);
+document.querySelectorAll('a[href="/imprint/"],a[href="/impressum/"]').forEach(a=>a.href=localizedFooter.legal);
 const picker=document.querySelector('.language-picker select');
 if(picker){
   picker.removeAttribute('onchange');
