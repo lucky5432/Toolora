@@ -33,6 +33,7 @@ function showShare(){
  if(target)target.append(section);
  section.scrollIntoView({behavior:'smooth',block:'nearest'});
 }
+window.TooloraShowShare=showShare;
 const bad=/(error|invalid|could not|cannot|choose |select |enter |please |failed|unsupported|fehler|ungültig|wähle|bitte |erreur|inválid|errore|fout)/i;
 const good=/(done|updated|generated|ready|download|copied|created|converted|merged|split|saved|complete|success|fertig|erstellt|bereit|herunterladen|kopiert|zusammengefügt|konvertiert|gespeichert|erfolgreich|terminé|listo|completato|concluído|klaar|oluşturuldu)/i;
 function scan(){
