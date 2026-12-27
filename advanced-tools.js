@@ -40,7 +40,7 @@
         if(!raw)return {error:'Enter at least one page or page range.'};
         const selected=new Set();
         for(const part of raw.split(',')){
-          const match=part.trim().match(/^(\\d+)(?:\\s*-\\s*(\\d+))?$/);
+          const match=part.trim().match(/^(\d+)(?:\s*-\s*(\d+))?$/);
           if(!match)return {error:'Use a format such as 1-3, 5, 8-10.'};
           const first=Number(match[1]),last=Number(match[2]||match[1]);
           if(!Number.isSafeInteger(first)||!Number.isSafeInteger(last)||first<1||last<first)return {error:'Check the page numbers and ranges.'};
