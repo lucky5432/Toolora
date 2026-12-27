@@ -70,25 +70,24 @@
     'heic-to-jpg':'<path d="M5 3h9l5 5v4"/><path d="M14 3v5h5"/><rect x="3" y="9" width="18" height="12" rx="2"/><circle cx="8" cy="13" r="1.3"/><path d="m5 19 4-4 3 3 3-4 4 5"/>'
   };
   const aliases = {'image-convert':'heic-to-jpg'};
-  const cleanPngIcons = new Set(['js-format','yaml-to-json','counter','case','word-count','text-compare','remove-spaces','pdf-sign','pdf-to-jpg','jpg-to-pdf']);
-  window.TooloraPngIconPath = function(id) {
+  const aliases = {'image-convert':'heic-to-jpg','json-format':'json','text-counter':'counter'};
+  const palette = ['#21c8f6','#a78bfa','#22c5a7','#60a5fa'];
+  function iconSvg(id) {
     const key = aliases[id] || id;
-    const file = pngFiles[key];
-    return file ? '/assets/tool-icons/' + file + (cleanPngIcons.has(key) ? '-clean.svg' : '.png') : '';
-  };
-  window.TooloraIconMarkup = function(id) {
-    const src = window.TooloraPngIconPath(id);
-    return src ? '<img src="'+src+'" alt="" loading="lazy" decoding="async">' : '';
-  };
+    const path = icons[key] || icons.json;
+    const color = palette[(Object.keys(icons).indexOf(key)+palette.length)%palette.length];
+    return '<svg class="toolora-icon-svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g style="color:'+color+'">'+path+'</g></svg>';
+  }
+  window.TooloraPngIconPath = function() { return ''; };
+  window.TooloraIconMarkup = iconSvg;
   function renderToolIcons(root=document) {
     root.querySelectorAll('.tool').forEach(button => {
       const id=button.dataset.tool||button.dataset.advanced||button.dataset.extra;
       const holder=button.querySelector('.tool-icon');
-      const src=window.TooloraPngIconPath(id);
-      if(!holder||!src||holder.dataset.iconRendered===id)return;
+      if(!holder||holder.dataset.iconRendered===id)return;
       holder.setAttribute('aria-hidden','true');
-      holder.innerHTML='<img src="'+src+'" alt="" loading="lazy" decoding="async">';
-      holder.classList.add('tool-icon-png');
+      holder.innerHTML=iconSvg(id);
+      holder.classList.remove('tool-icon-png');
       holder.dataset.iconRendered=id;
     });
   }
