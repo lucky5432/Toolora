@@ -399,8 +399,26 @@
       if(id==='text-compare'){
         const a=document.getElementById('x-a').value,b=document.getElementById('x-b').value;
         if(a.length>1024*1024||b.length>1024*1024)throw Error('Each text must be 1 MB or smaller.');
-        if(a===b)result='The texts are identical.';
-        else{const aa=a.split(/\r?\n/),bb=b.split(/\r?\n/),n=Math.max(aa.length,bb.length),lines=[];for(let i=0;i<n;i++){if(aa[i]===bb[i]){if(aa[i]!==undefined)lines.push('  '+aa[i]);}else{if(aa[i]!==undefined)lines.push('- '+aa[i]);if(bb[i]!==undefined)lines.push('+ '+bb[i]);}}result='Differences (- original, + new):\n'+lines.join('\n');}
+        if(a===b)result='The texts are identical. No changes found.';
+        else{
+          const aa=a.split(/\r?\n/),bb=b.split(/\r?\n/),cols=bb.length+1,cells=(aa.length+1)*cols;
+          if(cells>2000000)throw Error('These texts contain too many lines for a detailed comparison. Try comparing smaller sections.');
+          const dp=new Uint32Array(cells);
+          for(let i=aa.length-1;i>=0;i--){
+            for(let j=bb.length-1;j>=0;j--){
+              dp[i*cols+j]=aa[i]===bb[j]?dp[(i+1)*cols+j+1]+1:Math.max(dp[(i+1)*cols+j],dp[i*cols+j+1]);
+            }
+          }
+          const lines=[];let i=0,j=0,removed=0,added=0,unchanged=0;
+          while(i<aa.length&&j<bb.length){
+            if(aa[i]===bb[j]){lines.push('  '+aa[i]);i++;j++;unchanged++;}
+            else if(dp[(i+1)*cols+j]>=dp[i*cols+j+1]){lines.push('- '+aa[i]);i++;removed++;}
+            else{lines.push('+ '+bb[j]);j++;added++;}
+          }
+          while(i<aa.length){lines.push('- '+aa[i++]);removed++;}
+          while(j<bb.length){lines.push('+ '+bb[j++]);added++;}
+          result='Comparison summary: '+removed+' removed · '+added+' added · '+unchanged+' unchanged line(s)\n\nDifferences (- original, + new):\n'+lines.join('\n');
+        }
       }
       if(id==='percent-calc'){
         const a=document.getElementById('x-a').value.trim(),b=document.getElementById('x-b').value.trim();
