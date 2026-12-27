@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
+// Trigger the one-time site-wide ad loader normalization.
 const root = process.cwd();
 const excluded = /(^|\/)(privacy|datenschutz|impressum|imprint|mentions-legales|aviso-legal|note-legali)(\/|\.|$)/i;
 const tag = '<script src="/hilltopads-loader.js?v=1" defer></script>';
