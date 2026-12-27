@@ -105,17 +105,85 @@
       document.getElementById('x-sign-page').addEventListener('change',()=>{document.getElementById('x-sign-stage').innerHTML='<p>Load the preview again for the selected page.</p>';});
     }
     if(id==='image-crop'){
-      window.TooloraCropSelection=null;const input=document.getElementById('x-file'),stage=document.getElementById('x-crop-stage'),ratio=document.getElementById('x-crop-ratio');let img=null,canvas=null,ctx=null,drag=null,selection=null;
-      const draw=()=>{if(!canvas||!img)return;ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);if(selection){ctx.save();ctx.fillStyle='rgba(0,0,0,.42)';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.clearRect(selection.x*canvas.width,selection.y*canvas.height,selection.width*canvas.width,selection.height*canvas.height);ctx.strokeStyle='#2563eb';ctx.lineWidth=Math.max(2,canvas.width/350);ctx.strokeRect(selection.x*canvas.width,selection.y*canvas.height,selection.width*canvas.width,selection.height*canvas.height);ctx.restore();}};
+      window.TooloraCropSelection=null;
+      const input=document.getElementById('x-file'),stage=document.getElementById('x-crop-stage'),ratio=document.getElementById('x-crop-ratio');
+      let img=null,canvas=null,ctx=null,drag=null,selection=null,previewUrl=null;
+      const draw=()=>{
+        if(!canvas||!img)return;
+        ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);
+        if(selection&&selection.width>0&&selection.height>0){
+          ctx.save();ctx.fillStyle='rgba(0,0,0,.42)';ctx.fillRect(0,0,canvas.width,canvas.height);
+          const x=selection.x*canvas.width,y=selection.y*canvas.height,w=selection.width*canvas.width,h=selection.height*canvas.height;
+          ctx.clearRect(x,y,w,h);ctx.strokeStyle='#2563eb';ctx.lineWidth=Math.max(2,canvas.width/350);ctx.strokeRect(x,y,w,h);ctx.restore();
+        }
+      };
       const update=()=>{window.TooloraCropSelection=selection;draw();};
-      input.addEventListener('change',()=>{const file=input.files?.[0];if(!file)return;if(img?.src)URL.revokeObjectURL(img.src);img=new Image();const url=URL.createObjectURL(file);img.onload=()=>{canvas=document.createElement('canvas');const scale=Math.min(1,1100/img.naturalWidth,800/img.naturalHeight);canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));ctx=canvas.getContext('2d');canvas.style.cssText='display:block;width:100%;height:auto;touch-action:none;cursor:crosshair;border-radius:8px';stage.innerHTML='';stage.appendChild(canvas);selection={x:.1,y:.1,width:.8,height:.8};update();};img.onerror=()=>{stage.textContent='Could not preview this image.';};img.src=url;});
-      const point=e=>{const r=canvas.getBoundingClientRect();return{x:Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),y:Math.max(0,Math.min(1,(e.clientY-r.top)/r.height))};};
-      canvas?.addEventListener('pointerdown',()=>{});
-      stage.addEventListener('pointerdown',e=>{if(!canvas||e.target!==canvas)return;drag=point(e);selection={x:drag.x,y:drag.y,width:0,height:0};canvas.setPointerCapture(e.pointerId);update();});
-      stage.addEventListener('pointermove',e=>{if(!drag||!canvas)return;const p=point(e);let x=Math.min(drag.x,p.x),y=Math.min(drag.y,p.y),w=Math.abs(p.x-drag.x),h=Math.abs(p.y-drag.y);const r=ratio.value;if(r!=='free'&&w>0&&h>0){const parts=r.split(':').map(Number),target=(parts[0]/parts[1])*(canvas.height/canvas.width);if(w/h>target)w=h*target;else h=w/target;if(p.x>=drag.x)x=drag.x;if(p.y>=drag.y)y=drag.y;}selection={x,y,width:w,height:h};update();});
-      const stop=()=>{drag=null;};stage.addEventListener('pointerup',stop);stage.addEventListener('pointercancel',stop);
-      ratio.addEventListener('change',()=>{if(selection){selection={...selection,width:Math.min(selection.width,.95-selection.x),height:Math.min(selection.height,.95-selection.y)};update();}});
-      document.getElementById('x-crop-reset').onclick=()=>{if(!canvas)return;selection={x:0,y:0,width:1,height:1};update();};
+      const point=e=>{
+        const r=canvas.getBoundingClientRect();
+        return {x:Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),y:Math.max(0,Math.min(1,(e.clientY-r.top)/r.height))};
+      };
+      input.addEventListener('change',()=>{
+        const file=input.files?.[0];drag=null;selection=null;window.TooloraCropSelection=null;
+        if(previewUrl)URL.revokeObjectURL(previewUrl);previewUrl=null;canvas=null;ctx=null;
+        if(!file){stage.textContent='Choose an image to see the preview.';return;}
+        if(!file.type.startsWith('image/')||file.size>40*1024*1024){stage.textContent='Choose a supported image up to 40 MB.';return;}
+        previewUrl=URL.createObjectURL(file);img=new Image();
+        img.onload=()=>{
+          canvas=document.createElement('canvas');
+          const scale=Math.min(1,1100/img.naturalWidth,800/img.naturalHeight);
+          canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));
+          ctx=canvas.getContext('2d');if(!ctx){stage.textContent='Could not create the image preview.';return;}
+          canvas.style.cssText='display:block;width:100%;height:auto;touch-action:none;cursor:crosshair;border-radius:8px';
+          stage.innerHTML='';stage.appendChild(canvas);selection={x:.1,y:.1,width:.8,height:.8};update();
+        };
+        img.onerror=()=>{stage.textContent='Could not preview this image.';};
+        img.src=previewUrl;
+      });
+      stage.addEventListener('pointerdown',e=>{
+        if(!canvas||e.target!==canvas)return;
+        drag=point(e);selection={x:drag.x,y:drag.y,width:0,height:0};
+        try{canvas.setPointerCapture(e.pointerId);}catch(_){}
+        update();e.preventDefault();
+      });
+      stage.addEventListener('pointermove',e=>{
+        if(!drag||!canvas)return;
+        const p=point(e),dx=p.x-drag.x,dy=p.y-drag.y,sx=dx<0?-1:1,sy=dy<0?-1:1;
+        let w=Math.abs(dx),h=Math.abs(dy);
+        if(ratio.value!=='free'){
+          const parts=ratio.value.split(':').map(Number),target=(parts[0]/parts[1])*(canvas.height/canvas.width);
+          if(!Number.isFinite(target)||target<=0)return;
+          if(w===0&&h>0)w=h*target;else if(h===0&&w>0)h=w/target;
+          if(w/h>target)h=w/target;else w=h*target;
+          const maxW=sx>0?1-drag.x:drag.x,maxH=sy>0?1-drag.y:drag.y;
+          const factor=Math.min(1,maxW/Math.max(w,1e-9),maxH/Math.max(h,1e-9));
+          w*=factor;h*=factor;
+        }
+        const x=sx>0?drag.x:drag.x-w,y=sy>0?drag.y:drag.y-h;
+        selection={x:Math.max(0,x),y:Math.max(0,y),width:Math.max(0,w),height:Math.max(0,h)};update();
+      });
+      const stop=()=>{drag=null;};
+      stage.addEventListener('pointerup',stop);stage.addEventListener('pointercancel',stop);stage.addEventListener('lostpointercapture',stop);
+      ratio.addEventListener('change',()=>{
+        if(!canvas||!selection)return;
+        if(ratio.value==='free'){update();return;}
+        const parts=ratio.value.split(':').map(Number),target=(parts[0]/parts[1])*(canvas.height/canvas.width);
+        if(!Number.isFinite(target)||target<=0)return;
+        const maxW=Math.min(1,target),maxH=maxW/target;
+        let w=Math.min(Math.max(selection.width,0.01),maxW),h=w/target;
+        if(h>maxH){h=maxH;w=h*target;}
+        const cx=selection.x+selection.width/2,cy=selection.y+selection.height/2;
+        const x=Math.max(0,Math.min(1-w,cx-w/2)),y=Math.max(0,Math.min(1-h,cy-h/2));
+        selection={x,y,width:w,height:h};update();
+      });
+      document.getElementById('x-crop-reset').onclick=()=>{
+        if(!canvas)return;
+        if(ratio.value==='free')selection={x:0,y:0,width:1,height:1};
+        else{
+          const parts=ratio.value.split(':').map(Number),target=(parts[0]/parts[1])*(canvas.height/canvas.width);
+          const w=Math.min(1,target),h=w/target;selection={x:(1-w)/2,y:(1-h)/2,width:w,height:h};
+        }
+        update();
+      };
     }
     document.getElementById('x-run').onclick=()=>run(id);
     setTimeout(()=>panel.scrollIntoView({behavior:'smooth',block:'start'}),80);
