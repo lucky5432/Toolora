@@ -31,7 +31,7 @@ const tools=[
 ["Percentage calculator","/en/percentage-calculator/","/de/percentage-calculator/","percent-calc","%"],
 ["Unit converter","/en/unit-converter/","/de/unit-converter/","unit-convert","⇄"],
 ["Audio URL to MP3","/en/audio-to-mp3/","/de/audio-to-mp3/","url-to-mp3","♫"],
-["YAML to JSON","/en/yaml-to-json/","/de/yaml-zu-json/","json","Y→J"],
+["YAML to JSON","/en/yaml-to-json/","/de/yaml-zu-json/","yaml-to-json","Y→J"],
 ["HEIC to JPG","/en/heic-to-jpg/","/de/heic-zu-jpg/","image-convert","H→J"],
 ["Word counter","/en/word-counter/","/de/textzaehler/","word-count","W#"]
 ].map((t,i)=>({id:String(i),name:t[0],url:t[1],de:t[2],icon:t[3],glyph:t[4]}));
