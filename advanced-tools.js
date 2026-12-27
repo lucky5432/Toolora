@@ -27,11 +27,58 @@
     const titles={'pdf-merge':'PDF merge','pdf-split':'PDF split','image-compress':'Image compressor','image-resize':'Image resizer','qr':'QR code generator','password':'Password generator'};
     const titleKeys={'pdf-merge':'pdfMerge','pdf-split':'pdfSplit','image-compress':'compress','image-resize':'resize','qr':'qr','password':'password'};$('#tool-title').textContent=window.TooloraI18n?.t(titleKeys[id])||titles[id];
     if(id==='pdf-merge')shell('Merge PDF files','Select two or more PDFs, then change their order before merging. Files stay on your device.',fileField('files','PDF files',true,'.pdf')+'<div id="merge-file-list" class="merge-file-list" aria-live="polite"></div>');
-    if(id==='pdf-split')shell('Split PDF','Extract one or more page ranges. Examples: 1-3, 5, 8-10. Page numbers start at 1.',fileField('file','PDF file',false,'.pdf')+'<label>Pages or ranges<input id="page-ranges" type="text" inputmode="text" value="1" placeholder="1-3, 5, 8-10"></label><p class="advanced-hint">Separate pages and ranges with commas.</p>');
+    if(id==='pdf-split')shell('Split PDF','Extract one or more page ranges. Examples: 1-3, 5, 8-10. Page numbers start at 1.',fileField('file','PDF file',false,'.pdf')+'<label>Pages or ranges<input id="page-ranges" type="text" inputmode="text" value="1" placeholder="1-3, 5, 8-10"></label><p class="advanced-hint">Separate pages and ranges with commas.</p><p id="split-page-info" class="advanced-hint" role="status" aria-live="polite">Choose a PDF to check its page count and selected pages.</p>');
     if(id==='image-compress')shell('Compress an image','Choose an image and output quality. Processing stays on your device.',fileField('file','Image file',false,'image/*')+'<div id="compress-preview" class="image-compress-preview" aria-live="polite">Choose an image to preview it here.</div><label>Quality <output id="quality-value">75%</output><input id="quality" type="range" min="10" max="95" value="75"></label><label>Output format<select id="format"><option value="image/webp">WebP (small file)</option><option value="image/jpeg">JPEG</option><option value="image/png">PNG (lossless)</option></select></label>');
     if(id==='image-resize')shell('Resize an image','Preview the image, choose a common size or enter custom pixel dimensions. The aspect ratio can be preserved.',fileField('file','Image file',false,'image/*')+'<div id="resize-preview" class="image-compress-preview">Choose an image to preview it here.</div><label>Preset<select id="resize-preset"><option value="custom">Custom dimensions</option><option value="social-square">Social square · 1080 × 1080</option><option value="instagram-portrait">Portrait · 1080 × 1350</option><option value="hd">HD · 1920 × 1080</option><option value="web">Web image · 1200 × 800</option><option value="thumbnail">Thumbnail · 640 × 360</option></select></label><label>Width (px)<input id="width" type="number" min="1" max="12000" value="800"></label><label>Height (px)<input id="height" type="number" min="1" max="12000" value="600"></label><label><input id="keep" type="checkbox" checked> Keep aspect ratio</label><p id="resize-estimate" class="advanced-hint">Select an image to see its original dimensions.</p>');
     if(id==='qr')shell('Create a QR code','Generate a QR code from a URL or any short text. Customize its size, colors and error correction. Save it as a PNG.','<label>Text or URL<textarea id="qr-text" rows="3" placeholder="https://example.com"></textarea></label><label>Size<select id="qr-size"><option value="192">192 × 192</option><option value="256" selected>256 × 256</option><option value="512">512 × 512</option></select></label><div class="qr-color-options"><label>Foreground color<input id="qr-dark" type="color" value="#000000"></label><label>Background color<input id="qr-light" type="color" value="#ffffff"></label></div><label>Error correction<select id="qr-correction"><option value="L">Low · smallest code</option><option value="M" selected>Medium · recommended</option><option value="Q">Quartile · more resilient</option><option value="H">High · most resilient</option></select></label><small>For reliable scanning, keep strong contrast between foreground and background.</small>');
     if(id==='password')shell('Strong password generator','Choose your options and generate a password. It is created locally on your device.','<label>Length<input id="length" type="number" min="8" max="128" value="20"></label><div class="password-options"><label><input id="upper" type="checkbox" checked> Uppercase letters</label><label><input id="lower" type="checkbox" checked> Lowercase letters</label><label><input id="numbers" type="checkbox" checked> Numbers</label><label><input id="symbols" type="checkbox" checked> Symbols</label></div><label>Generated password<input id="password-result" type="text" readonly autocomplete="off" spellcheck="false" placeholder="Your password will appear here"></label>','Generate password');
+    if(id==='pdf-split'){
+      const input=$('#file',panel),ranges=$('#page-ranges',panel),info=$('#split-page-info',panel);
+      let pageCount=null,checkToken=0;
+      const parseRanges=()=>{
+        const raw=ranges.value.trim();
+        if(!raw)return {error:'Enter at least one page or page range.'};
+        const selected=new Set();
+        for(const part of raw.split(',')){
+          const match=part.trim().match(/^(\\d+)(?:\\s*-\\s*(\\d+))?$/);
+          if(!match)return {error:'Use a format such as 1-3, 5, 8-10.'};
+          const first=Number(match[1]),last=Number(match[2]||match[1]);
+          if(!Number.isSafeInteger(first)||!Number.isSafeInteger(last)||first<1||last<first)return {error:'Check the page numbers and ranges.'};
+          if(pageCount!==null&&last>pageCount)return {error:'This PDF has '+pageCount+' pages. Adjust the selected range.'};
+          for(let page=first;page<=last;page++){
+            if(selected.has(page))return {error:'Page '+page+' is listed more than once.'};
+            selected.add(page);
+            if(selected.size>10000)return {error:'Select no more than 10,000 pages at once.'};
+          }
+        }
+        return {count:selected.size};
+      };
+      const updateInfo=()=>{
+        const parsed=parseRanges();
+        if(parsed.error){info.textContent=parsed.error;info.style.color='#b45309';return;}
+        info.style.color='';
+        info.textContent=pageCount===null?'Selected pages: '+parsed.count+'. Choose a PDF to validate the page range.':'PDF pages: '+pageCount+' · Pages selected: '+parsed.count+'.';
+      };
+      ranges.addEventListener('input',updateInfo);
+      input.addEventListener('change',async()=>{
+        const token=++checkToken;pageCount=null;
+        const file=input.files?.[0];
+        if(!file){info.textContent='Choose a PDF to check its page count and selected pages.';updateInfo();return;}
+        if(!file.size||file.size>100*1024*1024){info.textContent='Choose a non-empty PDF up to 100 MB.';return;}
+        info.textContent='Checking PDF page count…';
+        try{
+          await loadScript('https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js',()=>!!window.PDFLib);
+          const bytes=await file.arrayBuffer();
+          if(new TextDecoder().decode(bytes.slice(0,5))!=='%PDF-')throw Error('This file does not appear to be a valid PDF.');
+          const doc=await window.PDFLib.PDFDocument.load(bytes,{updateMetadata:false});
+          if(token!==checkToken)return;
+          pageCount=doc.getPageCount();
+          if(!pageCount)throw Error('The PDF contains no pages.');
+          updateInfo();
+        }catch(err){if(token===checkToken){info.textContent=err.message||'Could not read the PDF page count.';info.style.color='#b45309';}}
+      });
+      updateInfo();
+    }
     if(id==='image-resize'){
       const input=$('#file',panel),preview=$('#resize-preview',panel),preset=$('#resize-preset',panel),width=$('#width',panel),height=$('#height',panel),keep=$('#keep',panel),estimate=$('#resize-estimate',panel);
       let sourceWidth=0,sourceHeight=0,previewUrl=null;
