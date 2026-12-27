@@ -54,20 +54,22 @@
     const translate=window.tooloraTranslate||((s)=>s);document.getElementById('tool-title').textContent=translate(d[1]);
     let fields='';
     if(id==='yaml-to-json')fields='<label>YAML input<textarea id="x-text" rows="10" placeholder="name: Toolora&#10;free: true"></textarea></label>';
-    if(id==='heic-to-jpg')fields='<label>HEIC / HEIF image<input id="x-file" type="file" accept=".heic,.heif,image/heic,image/heif"></label>';
+    if(id==='heic-to-jpg')fields='<label>HEIC / HEIF photos<input id="x-file" type="file" accept=".heic,.heif,image/heic,image/heif" multiple></label><small>Select multiple photos. The converted JPG files will be packed into one ZIP archive.</small>';
     if(id==='url-to-mp3')fields='<label>Direct audio URL<input id="x-audio-url" type="url" inputmode="url" placeholder="https://example.com/audio.wav"></label><small>Direct links to audio files only. The source must allow browser access (CORS).</small>';
     if(['pdf-compress','pdf-rotate','pdf-sign','pdf-to-jpg'].includes(id)) fields='<label>PDF file<input id="x-file" type="file" accept="application/pdf"></label>';
     if(id==='pdf-compress')fields+='<label>Compression quality<select id="x-compress-quality"><option value="strong">Strong – smallest file</option><option value="balanced" selected>Balanced – recommended</option><option value="high">High – better clarity</option></select></label><p>Important: this method converts pages into images to reduce file size. Text will no longer be selectable or searchable.</p>';
     if(id==='pdf-rotate')fields+='<label>Rotation<select id="x-rotation"><option value="90">90° clockwise</option><option value="180">180°</option><option value="270">270° clockwise</option></select></label><label>Pages to rotate<input id="x-rotate-pages" type="text" value="all" placeholder="all or 1-3, 5"></label><small>Enter all or page numbers/ranges, for example 1-3, 5.</small>';
     if(id==='pdf-sign')fields='<p>Upload a signature image or draw with your finger or stylus. Then drag it onto the PDF.</p><label>PDF file<input id="x-file" type="file" accept="application/pdf"></label><label>Upload signature (PNG/JPG)<input id="x-sign-image" type="file" accept="image/png,image/jpeg"></label><div class="signature-pad-wrap"><strong>Or draw your signature</strong><canvas id="x-sign-pad" width="700" height="220" aria-label="Draw your signature"></canvas><button type="button" class="secondary" id="x-sign-clear">Clear signature</button></div><div class="signature-editor-controls"><label>PDF page<input id="x-sign-page" type="number" min="1" value="1"></label><button type="button" class="secondary" id="x-sign-preview">Load PDF preview</button></div><label>Signature size <input id="x-sign-size" type="range" min="8" max="55" value="24"></label><div id="x-sign-stage" class="signature-stage"><p>Choose a PDF and load its preview.</p></div>';
     if(id==='jpg-to-pdf')fields='<label>JPG or PNG images<input id="x-file" type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png" multiple></label>';
-    if(['webp-convert','image-crop','image-gray'].includes(id))fields='<label>Image file<input id="x-file" type="file" accept="image/*"></label>';
+    if(id==='webp-convert')fields='<label>Images<input id="x-file" type="file" accept="image/*" multiple></label><label>WebP quality <output id="x-webp-quality-value">85%</output><input id="x-webp-quality" type="range" min="30" max="100" value="85"></label><small>Multiple images are converted and downloaded together as a ZIP.</small>';
+    if(['image-crop','image-gray'].includes(id))fields='<label>Image file<input id="x-file" type="file" accept="image/*"></label>';
     if(id==='image-crop')fields+='<p>Drag on the image to select the crop area. You can adjust it before downloading.</p><div id="x-crop-stage" class="crop-stage"><p>Choose an image to see the preview.</p></div><label>Crop shape<select id="x-crop-ratio"><option value="free">Free selection</option><option value="1:1">Square (1:1)</option><option value="4:3">4:3</option><option value="16:9">16:9</option><option value="3:2">3:2</option></select></label><button type="button" class="secondary" id="x-crop-reset">Reset selection</button>';
     if(['word-count','remove-spaces','sort-lines','html-format','css-minify','js-format','xml-format'].includes(id))fields='<label>Input<textarea id="x-text" rows="8" placeholder="Paste your text or code"></textarea></label>';
     if(id==='text-compare')fields='<label>Text A<textarea id="x-a" rows="5"></textarea></label><label>Text B<textarea id="x-b" rows="5"></textarea></label>';
     if(id==='percent-calc')fields='<label>What is (%) of<input id="x-a" type="number" value="20"></label><label>Number<input id="x-b" type="number" value="150"></label>';
     if(id==='unit-convert')fields='<label>Value<input id="x-a" type="number" value="1"></label><label>Convert<select id="x-unit"><option value="km-mi">Kilometres → Miles</option><option value="mi-km">Miles → Kilometres</option><option value="kg-lb">Kilograms → Pounds</option><option value="lb-kg">Pounds → Kilograms</option><option value="c-f">°C → °F</option><option value="f-c">°F → °C</option></select></label>';
     const desc=translate(d[2]+'.');panel.innerHTML='<div class="advanced-intro"><h3>'+d[1]+'</h3><p>'+esc(desc)+'</p></div><div class="advanced-fields">'+fields+'</div><div class="advanced-actions"><button class="primary" id="x-run">Run tool</button><a class="secondary" id="x-download" hidden>Download result</a></div><p id="x-status" role="status" aria-live="polite"></p><pre id="x-output" style="white-space:pre-wrap;overflow-wrap:anywhere"></pre>';
+    if(id==='webp-convert')document.getElementById('x-webp-quality').addEventListener('input',e=>{document.getElementById('x-webp-quality-value').textContent=e.target.value+'%';});
     if(id==='pdf-sign'){
       const status=document.getElementById('x-status');
       window.TooloraSignature={dataUrl:null};
@@ -153,24 +155,24 @@
         save(new Blob([json],{type:'application/json;charset=utf-8'}),'toolora-converted.json');status.textContent='Valid YAML converted to JSON. Download is ready.';return;
       }
       if(id==='heic-to-jpg'){
-        const f=document.getElementById('x-file').files[0];if(!f)throw Error('Choose a HEIC or HEIF photo.');
-        const isHeic=/\.(heic|heif)$/i.test(f.name)||['image/heic','image/heif','image/heic-sequence','image/heif-sequence'].includes((f.type||'').toLowerCase());
-        if(!isHeic)throw Error('Please select a HEIC or HEIF image.');
-        if(!f.size)throw Error('The selected image is empty.');
-        if(f.size>40*1024*1024)throw Error('Maximum image size is 40 MB.');
+        const files=[...document.getElementById('x-file').files];if(!files.length)throw Error('Choose one or more HEIC or HEIF photos.');
+        if(files.length>30)throw Error('Choose no more than 30 photos at once.');
+        if(files.some(f=>!(/\.(heic|heif)$/i.test(f.name)||['image/heic','image/heif','image/heic-sequence','image/heif-sequence'].includes((f.type||'').toLowerCase()))))throw Error('Every selected file must be HEIC or HEIF.');
+        if(files.some(f=>!f.size||f.size>40*1024*1024))throw Error('Each photo must be non-empty and 40 MB or smaller.');
+        if(files.reduce((n,f)=>n+f.size,0)>200*1024*1024)throw Error('The combined upload limit is 200 MB.');
         await loadExternal('https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js',()=>typeof window.heic2any==='function');
-        const converted=await window.heic2any({blob:f,toType:'image/jpeg',quality:0.92});
-        const images=Array.isArray(converted)?converted:[converted];
-        if(!images.length||images.some(blob=>!(blob instanceof Blob)||!blob.size))throw Error('The HEIC image could not be converted.');
-        const base=(f.name.replace(/\.(heic|heif)$/i,'')||'toolora-image');
-        if(images.length===1){
-          save(images[0],base+'.jpg');status.textContent='HEIC photo converted to JPG. Download is ready.';return;
+        if(!window.JSZip)await loadExternal('https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js',()=>!!window.JSZip);
+        const zip=new JSZip();let convertedCount=0;
+        for(let index=0;index<files.length;index++){
+          const f=files[index];status.textContent='Converting photo '+(index+1)+' of '+files.length+'…';
+          const converted=await window.heic2any({blob:f,toType:'image/jpeg',quality:0.92}),images=Array.isArray(converted)?converted:[converted];
+          if(!images.length||images.some(blob=>!(blob instanceof Blob)||!blob.size))throw Error('Could not convert '+f.name+'.');
+          const base=(f.name.replace(/\.(heic|heif)$/i,'')||('photo-'+(index+1)));
+          images.forEach((blob,n)=>zip.file(base+(images.length>1?'-'+String(n+1).padStart(2,'0'):'')+'.jpg',blob));
+          convertedCount+=images.length;
         }
-        if(!window.JSZip)await new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';s.onload=()=>window.JSZip?ok():no(new Error('ZIP library did not load correctly.'));s.onerror=()=>no(new Error('Could not load the ZIP library. Check your connection and try again.'));document.head.appendChild(s);});
-        const zip=new JSZip();
-        images.forEach((blob,index)=>zip.file(base+'-'+String(index+1).padStart(2,'0')+'.jpg',blob));
-        save(await zip.generateAsync({type:'blob'}),base+'-converted.zip');
-        status.textContent=images.length+' images converted. Download the ZIP archive.';return;
+        save(await zip.generateAsync({type:'blob'}),'toolora-heic-converted.zip');
+        status.textContent=convertedCount+' JPG image(s) created from '+files.length+' HEIC/HEIF file(s). Download the ZIP.';return;
       }
       if(id==='url-to-mp3'){
         const raw=document.getElementById('x-audio-url').value.trim();
@@ -300,7 +302,31 @@
         const bytes=await pdf.save();if(!bytes.length)throw Error('The PDF could not be created.');
         save(new Blob([bytes],{type:'application/pdf'}),'toolora-images.pdf');status.textContent='Done. '+files.length+' image(s) added to the PDF.';return;
       }
-      if(['webp-convert','image-gray','image-crop'].includes(id)){
+      if(id==='webp-convert'){
+        const files=[...document.getElementById('x-file').files];if(!files.length)throw Error('Choose one or more images.');
+        if(files.length>30)throw Error('Choose no more than 30 images at once.');
+        if(files.some(f=>!f.size||f.size>40*1024*1024))throw Error('Each image must be non-empty and 40 MB or smaller.');
+        if(files.reduce((n,f)=>n+f.size,0)>200*1024*1024)throw Error('The combined upload limit is 200 MB.');
+        if(files.some(f=>!/^image\/(jpeg|png|webp|gif|bmp|avif)$/i.test(f.type||'')))throw Error('Choose supported image files (JPEG, PNG, WebP, GIF, BMP or AVIF).');
+        await loadExternal('https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js',()=>!!window.JSZip);
+        const quality=Number(document.getElementById('x-webp-quality').value)/100,zip=new JSZip();let done=0;
+        for(let i=0;i<files.length;i++){
+          const f=files[i],url=URL.createObjectURL(f),img=new Image(),canvas=document.createElement('canvas');
+          try{
+            status.textContent='Converting image '+(i+1)+' of '+files.length+'…';
+            await new Promise((ok,no)=>{img.onload=ok;img.onerror=()=>no(new Error('Could not read '+f.name+'.'));img.src=url;});
+            if(!img.naturalWidth||!img.naturalHeight||img.naturalWidth*img.naturalHeight>40000000)throw Error(f.name+' has invalid or excessively large dimensions.');
+            canvas.width=img.naturalWidth;canvas.height=img.naturalHeight;
+            const ctx=canvas.getContext('2d');if(!ctx)throw Error('Could not create an image canvas.');
+            ctx.drawImage(img,0,0);const blob=await new Promise(ok=>canvas.toBlob(ok,'image/webp',quality));
+            if(!blob||blob.type!=='image/webp')throw Error('WebP export is not supported by this browser.');
+            const name=f.name.replace(/\.[^.]+$/,'')||('image-'+(i+1));zip.file(name+'.webp',blob);done++;
+          }finally{canvas.width=0;canvas.height=0;img.src='';URL.revokeObjectURL(url);}
+        }
+        const archive=await zip.generateAsync({type:'blob'});save(archive,'toolora-webp-images.zip');
+        status.textContent=done+' image(s) converted to WebP. Download the ZIP archive.';return;
+      }
+      if(['image-gray','image-crop'].includes(id)){
         const f=document.getElementById('x-file').files[0];if(!f)throw Error('Choose an image.');
         if(!f.size)throw Error('The selected image is empty.');
         if(f.size>40*1024*1024)throw Error('Maximum image size is 40 MB.');
@@ -320,10 +346,9 @@
           c.width=outW;c.height=outH;const ctx=c.getContext('2d');if(!ctx)throw Error('Could not create an image canvas.');
           ctx.drawImage(img,sx,sy,sw,sh,0,0,outW,outH);
           if(id==='image-gray'){const data=ctx.getImageData(0,0,c.width,c.height);for(let i=0;i<data.data.length;i+=4){const y=.299*data.data[i]+.587*data.data[i+1]+.114*data.data[i+2];data.data[i]=data.data[i+1]=data.data[i+2]=y;}ctx.putImageData(data,0,0);}
-          const type=id==='webp-convert'?'image/webp':'image/png',blob=await new Promise(ok=>c.toBlob(ok,type,.9));
+          const blob=await new Promise(ok=>c.toBlob(ok,'image/png'));
           if(!blob)throw Error('The browser could not create the output image.');
-          if(blob.type!==type)throw Error('WebP export is not supported by this browser. Try another browser or image format.');
-          save(blob,'toolora-image.'+(type==='image/webp'?'webp':'png'));status.textContent='Done.';
+          save(blob,'toolora-image.png');status.textContent='Done. Download the PNG image.'; 
         }finally{c.width=0;c.height=0;img.src='';URL.revokeObjectURL(url);}
         return;
       }
