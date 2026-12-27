@@ -69,6 +69,11 @@
     'yaml-to-json':'<rect x="3" y="4" width="7" height="6" rx="1.5"/><rect x="14" y="14" width="7" height="6" rx="1.5"/><path d="M13 7h3l-2 2m-3 8H8l2-2"/>',
     'heic-to-jpg':'<path d="M5 3h9l5 5v4"/><path d="M14 3v5h5"/><rect x="3" y="9" width="18" height="12" rx="2"/><circle cx="8" cy="13" r="1.3"/><path d="m5 19 4-4 3 3 3-4 4 5"/>'
   };
+  window.TooloraIconMarkup = function(id) {
+    const aliases = {'image-convert':'heic-to-jpg'};
+    const path = icons[id] || icons[aliases[id]] || icons.uuid;
+    return '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><g stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none">'+path+'</g></svg>';
+  };
   let iconIndex=0;
   function renderToolIcons(root=document) {
     root.querySelectorAll('.tool').forEach(button => {
@@ -76,14 +81,6 @@
       const path=icons[id];
       const holder=button.querySelector('.tool-icon');
       if(!holder||holder.dataset.iconRendered===id)return;
-      const pngFile=pngFiles[id];
-      if(pngFile){
-        holder.setAttribute('aria-hidden','true');
-        holder.innerHTML='<img src="/assets/tool-icons/'+pngFile+'.png" alt="" loading="lazy" decoding="async">';
-        holder.classList.add('tool-icon-png');
-        holder.dataset.iconRendered=id;
-        return;
-      }
       if(!path)return;
       iconIndex+=1;
       holder.setAttribute('aria-hidden','true');
