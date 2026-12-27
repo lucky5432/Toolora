@@ -36,7 +36,7 @@
   document.addEventListener('click', event => {
     const target = event.target instanceof Element ? event.target : event.target?.parentElement;
     const button = target?.closest('button.tool[data-tool], button.tool[data-advanced], button.tool[data-extra], .tool[data-tool], .tool[data-advanced], .tool[data-extra]');
-    if (!button) return;
+    if (!button || !event.isTrusted) return;
     const id = button.dataset.tool || button.dataset.advanced || button.dataset.extra;
     const slugBase = toolSlugs[id];
     if (!slugBase) return;
