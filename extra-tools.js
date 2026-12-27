@@ -2,13 +2,13 @@
   const menu=document.querySelector('.tool-menu'), workspace=document.querySelector('.workspace');
   if(!menu||!workspace||document.getElementById('toolora-extra-tools')) return;
   const defs=[
-    ['pdf-compress','PDF optimizer','Optimize PDF structure; size reduction is not guaranteed'],
-    ['pdf-rotate','PDF rotator','Rotate PDF pages'],
+    ['pdf-compress','PDF compressor','Reduce PDF file size with selectable image quality'],
+    ['pdf-rotate','PDF rotator','Rotate all pages or selected page ranges'],
     ['pdf-sign','Sign PDF','Add a text signature to the first page'],
     ['pdf-to-jpg','PDF to JPG','Convert PDF pages to images'],
     ['jpg-to-pdf','JPG to PDF','Create a PDF from images'],
     ['webp-convert','WebP converter','Convert images to WebP'],
-    ['image-crop','Image cropper','Crop an image'],
+    ['image-crop','Image cropper','Select and crop an image visually'],
     ['image-gray','Black & white image','Convert image to grayscale'],
     ['word-count','Word counter','Count words and characters'],
     ['text-compare','Text comparer','Compare two text passages'],
