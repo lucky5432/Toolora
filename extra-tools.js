@@ -270,8 +270,30 @@
         if(id==='pdf-rotate'){
           const deg=Number(document.getElementById('x-rotation').value),raw=document.getElementById('x-rotate-pages').value.trim().toLowerCase(),count=pdf.getPageCount();
           if(![90,180,270].includes(deg))throw Error('Choose a rotation of 90°, 180° or 270°.');
-          let pages=[];if(raw==='all')pages=pdf.getPages();else{const indexes=[];for(const part of raw.split(',')){const m=part.trim().match(/^(\d+)(?:\s*-\s*(\d+))?$/);if(!m)throw Error('Use all or page ranges such as 1-3, 5.');const first=Number(m[1]),last=Number(m[2]||m[1]);if(first<1||last<first||last>count)throw Error('Invalid page range: '+part.trim()+'. This PDF has '+count+' pages.');for(let n=first;n<=last;n++){if(indexes.includes(n-1))throw Error('Page '+n+' is listed more than once.');indexes.push(n-1);}}pages=indexes.map(n=>pdf.getPages()[n]);}
-          pages.forEach(p=>{const angle=((p.getRotation().angle+deg)%360+360)%360;p.setRotation(degrees(angle));});
+          if(!raw)throw Error('Enter all or at least one page number/range.');
+          let pages=[];
+          if(raw==='all')pages=pdf.getPages();
+          else{
+            const indexes=new Set();
+            for(const part of raw.split(',')){
+              const m=part.trim().match(/^(\d+)(?:\s*-\s*(\d+))?$/);
+              if(!m)throw Error('Use all or page ranges such as 1-3, 5.');
+              const first=Number(m[1]),last=Number(m[2]||m[1]);
+              if(!Number.isSafeInteger(first)||!Number.isSafeInteger(last)||first<1||last<first||last>count)throw Error('Invalid page range: '+part.trim()+'. This PDF has '+count+' pages.');
+              for(let n=first;n<=last;n++){
+                if(indexes.has(n-1))throw Error('Page '+n+' is listed more than once.');
+                indexes.add(n-1);
+                if(indexes.size>10000)throw Error('Select no more than 10,000 pages at once.');
+              }
+            }
+            pages=[...indexes].map(n=>pdf.getPages()[n]);
+          }
+          if(!pages.length)throw Error('No PDF pages were selected.');
+          pages.forEach((p,index)=>{
+            const angle=((p.getRotation().angle+deg)%360+360)%360;
+            p.setRotation(degrees(angle));
+            if(index===0||index===pages.length-1||index%25===0)status('Rotating page '+(index+1)+' of '+pages.length+'…');
+          });
         }
         if(id==='pdf-sign'){
           const signature=window.TooloraSignature;if(!signature?.dataUrl)throw Error('Draw or upload a signature first.');
