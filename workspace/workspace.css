@@ -7,3 +7,9 @@
 
 /* Shared vector icons in the workspace */
 .tool-symbol svg{display:block;width:22px;height:22px;overflow:visible}.tool-chip .tool-symbol svg{width:19px;height:19px}.saved-step .tool-symbol svg{width:18px;height:18px}
+
+/* Reuse the same Toolora 3D PNG artwork in workspace cards and chips. */
+.tool-symbol{position:relative;overflow:hidden!important;padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important;border-radius:10px!important;}
+.tool-symbol img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover!important;object-position:center 40%!important;transform:scale(1.45);border-radius:10px;}
+.tool-chip .tool-symbol img{transform:scale(1.45);}
+.saved-step .tool-symbol img{transform:scale(1.45);}
