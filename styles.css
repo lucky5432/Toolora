@@ -181,3 +181,40 @@ input::placeholder,textarea::placeholder{color:#aab6d2;opacity:1}
 /* Clean, legible semantic icon tiles */
 .tool-icon{background:transparent!important;box-shadow:none!important;padding:0;border-radius:13px;overflow:visible}.tool-icon .toolora-icon-svg{display:block;width:40px;height:40px;flex:0 0 40px;}
 {display:block;width:25px;height:25px;flex:0 0 25px;stroke:currentColor;overflow:visible}.tool-icon.tool-icon-png{background:inherit}
+
+/* Mobile navigation: give links their own full-width tap row */
+@media(max-width:760px){
+  .header{
+    height:auto;
+    min-height:0;
+    padding:10px 14px 12px;
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px 12px;
+  }
+  .header .logo{order:1;flex:0 0 auto}
+  .header .language-picker{order:2;flex:0 0 auto;margin-left:auto}
+  .header nav{
+    order:3;
+    flex:1 0 100%;
+    width:100%;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:8px;
+    margin:0;
+    white-space:nowrap;
+  }
+  .header nav a{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    min-height:40px;
+    padding:6px 8px;
+    font-size:13px;
+    line-height:1.2;
+    touch-action:manipulation;
+  }
+}
