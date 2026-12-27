@@ -69,15 +69,22 @@
     'yaml-to-json':'<rect x="3" y="4" width="7" height="6" rx="1.5"/><rect x="14" y="14" width="7" height="6" rx="1.5"/><path d="M13 7h3l-2 2m-3 8H8l2-2"/>',
     'heic-to-jpg':'<path d="M5 3h9l5 5v4"/><path d="M14 3v5h5"/><rect x="3" y="9" width="18" height="12" rx="2"/><circle cx="8" cy="13" r="1.3"/><path d="m5 19 4-4 3 3 3-4 4 5"/>'
   };
-  const aliases = {'image-convert':'heic-to-jpg'};
-  const aliases = {'image-convert':'heic-to-jpg','json-format':'json','text-counter':'counter'};
-  const palette = ['#21c8f6','#a78bfa','#22c5a7','#60a5fa'];
+  const aliases = {'image-convert':'heic-to-jpg','json-format':'json','text-counter':'counter','yaml':'yaml-to-json'};
+  const colors = {
+    counter:['#22d3ee','#2563eb'],case:['#a78bfa','#4f46e5'],json:['#34d399','#047857'],url:['#60a5fa','#1d4ed8'],base64:['#fbbf24','#d97706'],uuid:['#a3e635','#15803d'],
+    'pdf-merge':['#fb7185','#be123c'],'pdf-split':['#f97316','#c2410c'],'pdf-compress':['#f43f5e','#9f1239'],'pdf-rotate':['#38bdf8','#1d4ed8'],'pdf-sign':['#c084fc','#7e22ce'],'pdf-to-jpg':['#f87171','#be123c'],'jpg-to-pdf':['#34d399','#047857'],
+    'image-compress':['#22d3ee','#0369a1'],'image-resize':['#60a5fa','#1d4ed8'],'webp-convert':['#a78bfa','#6d28d9'],'image-crop':['#2dd4bf','#0f766e'],'image-gray':['#cbd5e1','#475569'],'heic-to-jpg':['#fbbf24','#b45309'],
+    qr:['#4ade80','#15803d'],password:['#fbbf24','#b45309'],'word-count':['#22d3ee','#1d4ed8'],'text-compare':['#c084fc','#6d28d9'],'remove-spaces':['#60a5fa','#1e40af'],'sort-lines':['#34d399','#047857'],
+    'html-format':['#fb923c','#c2410c'],'css-minify':['#38bdf8','#0369a1'],'js-format':['#facc15','#a16207'],'xml-format':['#a78bfa','#6d28d9'],'percent-calc':['#4ade80','#15803d'],'unit-convert':['#22d3ee','#0e7490'],'url-to-mp3':['#f472b6','#9d174d'],'yaml-to-json':['#a78bfa','#5b21b6']
+  };
   function iconSvg(id) {
     const key = aliases[id] || id;
     const path = icons[key] || icons.json;
-    const color = palette[(Object.keys(icons).indexOf(key)+palette.length)%palette.length];
-    return '<svg class="toolora-icon-svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g style="color:'+color+'">'+path+'</g></svg>';
+    const pair = colors[key] || ['#38bdf8','#1d4ed8'];
+    const gid = 'tg-'+key.replace(/[^a-z0-9]/gi,'');
+    return '<svg class="toolora-icon-svg" viewBox="0 0 48 48" width="40" height="40" fill="none" role="img" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="'+gid+'" x1="5" y1="3" x2="43" y2="45" gradientUnits="userSpaceOnUse"><stop stop-color="'+pair[0]+'"/><stop offset="1" stop-color="'+pair[1]+'"/></linearGradient></defs><rect x="1" y="1" width="46" height="46" rx="13" fill="#0b1a38" stroke="'+pair[0]+'" stroke-opacity=".6" stroke-width="1.4"/><rect x="4" y="4" width="40" height="40" rx="10" fill="url(#'+gid+')" fill-opacity=".2"/><g transform="translate(12 12)" stroke="#f8fbff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+path+'</g><circle cx="38" cy="10" r="2" fill="'+pair[0]+'"/></svg>';
   }
+
   window.TooloraPngIconPath = function() { return ''; };
   window.TooloraIconMarkup = iconSvg;
   function renderToolIcons(root=document) {
