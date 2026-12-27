@@ -70,10 +70,11 @@
     'heic-to-jpg':'<path d="M5 3h9l5 5v4"/><path d="M14 3v5h5"/><rect x="3" y="9" width="18" height="12" rx="2"/><circle cx="8" cy="13" r="1.3"/><path d="m5 19 4-4 3 3 3-4 4 5"/>'
   };
   const aliases = {'image-convert':'heic-to-jpg'};
+  const cleanPngIcons = new Set(['js-format','yaml-to-json','counter','case','word-count','text-compare','remove-spaces','pdf-sign','pdf-to-jpg','jpg-to-pdf']);
   window.TooloraPngIconPath = function(id) {
     const key = aliases[id] || id;
     const file = pngFiles[key];
-    return file ? '/assets/tool-icons/' + file + '.png' : '';
+    return file ? '/assets/tool-icons/' + file + (cleanPngIcons.has(key) ? '-clean.svg' : '.png') : '';
   };
   window.TooloraIconMarkup = function(id) {
     const src = window.TooloraPngIconPath(id);
