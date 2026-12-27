@@ -21,3 +21,6 @@
 #favorites .tool-chip .tool-symbol,#recent .tool-chip .tool-symbol{width:30px!important;height:30px!important;min-width:30px!important;min-height:30px!important;max-width:30px!important;max-height:30px!important;flex-basis:30px!important;}
 #favorites .tool-chip .tool-symbol img,#recent .tool-chip .tool-symbol img{width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;}
 @media(max-width:700px){#tool-list .tool-symbol{width:34px!important;height:34px!important;min-width:34px!important;min-height:34px!important;max-width:34px!important;max-height:34px!important;flex-basis:34px!important;}}
+
+/* Match homepage tool icon artwork and sizing */
+.tool-symbol .toolora-icon-svg{display:block;width:23px;height:23px;flex:0 0 23px;stroke:currentColor;overflow:visible}
