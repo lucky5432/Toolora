@@ -60,7 +60,7 @@
     if(id==='pdf-compress')fields+='<label>Compression quality<select id="x-compress-quality"><option value="strong">Strong – smallest file</option><option value="balanced" selected>Balanced – recommended</option><option value="high">High – better clarity</option></select></label><p>Important: this method converts pages into images to reduce file size. Text will no longer be selectable or searchable.</p>';
     if(id==='pdf-rotate')fields+='<label>Rotation<select id="x-rotation"><option value="90">90° clockwise</option><option value="180">180°</option><option value="270">270° clockwise</option></select></label><label>Pages to rotate<input id="x-rotate-pages" type="text" value="all" placeholder="all or 1-3, 5"></label><small>Enter all or page numbers/ranges, for example 1-3, 5.</small>';
     if(id==='pdf-sign')fields='<p>Upload a signature image or draw with your finger or stylus. Then drag it onto the PDF.</p><label>PDF file<input id="x-file" type="file" accept="application/pdf"></label><label>Upload signature (PNG/JPG)<input id="x-sign-image" type="file" accept="image/png,image/jpeg"></label><div class="signature-pad-wrap"><strong>Or draw your signature</strong><canvas id="x-sign-pad" width="700" height="220" aria-label="Draw your signature"></canvas><button type="button" class="secondary" id="x-sign-clear">Clear signature</button></div><div class="signature-editor-controls"><label>PDF page<input id="x-sign-page" type="number" min="1" value="1"></label><button type="button" class="secondary" id="x-sign-preview">Load PDF preview</button></div><label>Signature size <input id="x-sign-size" type="range" min="8" max="55" value="24"></label><div id="x-sign-stage" class="signature-stage"><p>Choose a PDF and load its preview.</p></div>';
-    if(id==='jpg-to-pdf')fields='<label>JPG or PNG images<input id="x-file" type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png" multiple></label>';
+    if(id==='jpg-to-pdf')fields='<label>JPG or PNG images<input id="x-file" type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png" multiple></label><div id="x-jpg-order" class="merge-file-list" aria-live="polite"></div><label>PDF page size<select id="x-jpg-page-size"><option value="original">Original image dimensions</option><option value="a4">A4 portrait</option><option value="a4-landscape">A4 landscape</option><option value="letter">US Letter</option></select></label><small>Change the image order before creating the PDF. Fixed page sizes fit each image without stretching.</small>';
     if(id==='webp-convert')fields='<label>Images<input id="x-file" type="file" accept="image/*" multiple></label><label>WebP quality <output id="x-webp-quality-value">85%</output><input id="x-webp-quality" type="range" min="30" max="100" value="85"></label><small>Multiple images are converted and downloaded together as a ZIP.</small>';
     if(['image-crop','image-gray'].includes(id))fields='<label>Image file<input id="x-file" type="file" accept="image/*"></label>';
     if(id==='image-crop')fields+='<p>Drag on the image to select the crop area. You can adjust it before downloading.</p><div id="x-crop-stage" class="crop-stage"><p>Choose an image to see the preview.</p></div><label>Crop shape<select id="x-crop-ratio"><option value="free">Free selection</option><option value="1:1">Square (1:1)</option><option value="4:3">4:3</option><option value="16:9">16:9</option><option value="3:2">3:2</option></select></label><button type="button" class="secondary" id="x-crop-reset">Reset selection</button>';
@@ -70,6 +70,26 @@
     if(id==='unit-convert')fields='<label>Value<input id="x-a" type="number" value="1"></label><label>Convert<select id="x-unit"><option value="km-mi">Kilometres → Miles</option><option value="mi-km">Miles → Kilometres</option><option value="kg-lb">Kilograms → Pounds</option><option value="lb-kg">Pounds → Kilograms</option><option value="c-f">°C → °F</option><option value="f-c">°F → °C</option></select></label>';
     const desc=translate(d[2]+'.');panel.innerHTML='<div class="advanced-intro"><h3>'+d[1]+'</h3><p>'+esc(desc)+'</p></div><div class="advanced-fields">'+fields+'</div><div class="advanced-actions"><button class="primary" id="x-run">Run tool</button><a class="secondary" id="x-download" hidden>Download result</a></div><p id="x-status" role="status" aria-live="polite"></p><pre id="x-output" style="white-space:pre-wrap;overflow-wrap:anywhere"></pre>';
     if(id==='webp-convert')document.getElementById('x-webp-quality').addEventListener('input',e=>{document.getElementById('x-webp-quality-value').textContent=e.target.value+'%';});
+    if(id==='jpg-to-pdf'){
+      window.TooloraJpgPdfFiles=[];
+      const input=document.getElementById('x-file'),list=document.getElementById('x-jpg-order');
+      const renderOrder=()=>{
+        list.innerHTML='';
+        window.TooloraJpgPdfFiles.forEach((file,index)=>{
+          const row=document.createElement('div');row.className='merge-file-row';
+          const name=document.createElement('span');name.textContent=(index+1)+'. '+file.name;row.appendChild(name);
+          ['↑','↓','Remove'].forEach((label,action)=>{
+            const button=document.createElement('button');button.type='button';button.className='secondary';button.textContent=label;button.disabled=action===0?index===0:action===1?index===window.TooloraJpgPdfFiles.length-1:false;
+            button.addEventListener('click',()=>{
+              if(action===2)window.TooloraJpgPdfFiles.splice(index,1);
+              else{const target=action===0?index-1:index+1;[window.TooloraJpgPdfFiles[index],window.TooloraJpgPdfFiles[target]]=[window.TooloraJpgPdfFiles[target],window.TooloraJpgPdfFiles[index]];}
+              renderOrder();
+            });row.appendChild(button);
+          });list.appendChild(row);
+        });
+      };
+      input.addEventListener('change',()=>{window.TooloraJpgPdfFiles=[...input.files];renderOrder();});
+    }
     if(id==='pdf-sign'){
       const status=document.getElementById('x-status');
       window.TooloraSignature={dataUrl:null};
@@ -290,14 +310,21 @@
         save(archive,'toolora-pdf-pages.zip');status.textContent=pdf.numPages+' page(s) converted. Download the ZIP archive.';return;
       }
       if(id==='jpg-to-pdf'){
-        const files=[...document.getElementById('x-file').files];if(!files.length)throw Error('Choose one or more images.');
+        const files=[...(window.TooloraJpgPdfFiles||document.getElementById('x-file').files)];if(!files.length)throw Error('Choose one or more images.');
         if(files.some(f=>!f.size||f.size>40*1024*1024))throw Error('Each image must be non-empty and 40 MB or smaller.');
         if(files.reduce((sum,f)=>sum+f.size,0)>100*1024*1024)throw Error('The combined image size must not exceed 100 MB.');
         const {PDFDocument}=await lib(),pdf=await PDFDocument.create();
         for(const f of files){
           const bytes=await f.arrayBuffer(),view=new Uint8Array(bytes),isPng=view.length>=8&&view[0]===137&&view[1]===80&&view[2]===78&&view[3]===71&&view[4]===13&&view[5]===10&&view[6]===26&&view[7]===10,isJpg=view.length>=3&&view[0]===255&&view[1]===216&&view[2]===255;
           let img;if(isPng)img=await pdf.embedPng(bytes);else if(isJpg)img=await pdf.embedJpg(bytes);else throw Error(f.name+' is not a valid JPG or PNG image.');
-          const page=pdf.addPage([img.width,img.height]);page.drawImage(img,{x:0,y:0,width:img.width,height:img.height});
+          const size=document.getElementById('x-jpg-page-size').value;
+          let pageWidth=img.width,pageHeight=img.height,drawWidth=img.width,drawHeight=img.height,x=0,y=0;
+          if(size!=='original'){
+            const dims=size==='a4'?[595.28,841.89]:size==='a4-landscape'?[841.89,595.28]:[612,792];
+            [pageWidth,pageHeight]=dims;const scale=Math.min(pageWidth/img.width,pageHeight/img.height);
+            drawWidth=img.width*scale;drawHeight=img.height*scale;x=(pageWidth-drawWidth)/2;y=(pageHeight-drawHeight)/2;
+          }
+          const page=pdf.addPage([pageWidth,pageHeight]);page.drawImage(img,{x,y,width:drawWidth,height:drawHeight});
         }
         const bytes=await pdf.save();if(!bytes.length)throw Error('The PDF could not be created.');
         save(new Blob([bytes],{type:'application/pdf'}),'toolora-images.pdf');status.textContent='Done. '+files.length+' image(s) added to the PDF.';return;
