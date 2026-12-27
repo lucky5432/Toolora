@@ -1,4 +1,39 @@
 (() => {
+  const pngFiles = {
+    "counter": "15-textzaehler",
+    "case": "16-gross-kleinschreibung",
+    "json": "07-json-formatierer",
+    "url": "08-url-kodierer",
+    "base64": "09-base64-konverter",
+    "uuid": "01-uuid-generator",
+    "qr": "02-qr-code-generator",
+    "password": "03-passwort-generator",
+    "percent-calc": "04-prozentrechner",
+    "unit-convert": "05-einheitenumrechner",
+    "url-to-mp3": "06-url-zu-mp3",
+    "html-format": "10-html-formatierer",
+    "css-minify": "11-css-minimierer",
+    "js-format": "12-javascript-formatierer",
+    "xml-format": "13-xml-formatierer",
+    "yaml-to-json": "14-yaml-zu-json",
+    "word-count": "17-wortzaehler",
+    "text-compare": "18-textvergleich",
+    "remove-spaces": "19-leerzeichen-entfernen",
+    "sort-lines": "20-zeilen-sortieren",
+    "image-compress": "21-bild-komprimieren",
+    "image-resize": "22-bildgroesse-aendern",
+    "webp-convert": "23-webp-konverter",
+    "image-crop": "24-bild-zuschneiden",
+    "image-gray": "25-schwarz-weiss-bild",
+    "heic-to-jpg": "26-heic-zu-jpg",
+    "pdf-merge": "27-pdf-zusammenfuegen",
+    "pdf-split": "28-pdf-teilen",
+    "pdf-compress": "29-pdf-optimierer",
+    "pdf-rotate": "30-pdf-drehen",
+    "pdf-sign": "31-pdf-unterschreiben",
+    "pdf-to-jpg": "32-pdf-zu-jpg",
+    "jpg-to-pdf": "33-jpg-zu-pdf"
+};
   const icons = {
     counter:'<path d="M4 6h16M4 12h16M4 18h10"/><path d="M17 16v4m-2-2h4"/>',
     case:'<path d="M4 19 9 5l5 14M6 15h8"/><path d="M16 11h4m-2-2v8"/>',
@@ -40,7 +75,16 @@
       const id=button.dataset.tool||button.dataset.advanced||button.dataset.extra;
       const path=icons[id];
       const holder=button.querySelector('.tool-icon');
-      if(!path||!holder||holder.dataset.iconRendered===id)return;
+      if(!holder||holder.dataset.iconRendered===id)return;
+      const pngFile=pngFiles[id];
+      if(pngFile){
+        holder.setAttribute('aria-hidden','true');
+        holder.innerHTML='<img src="/assets/tool-icons/'+pngFile+'.png" alt="" loading="lazy" decoding="async">';
+        holder.classList.add('tool-icon-png');
+        holder.dataset.iconRendered=id;
+        return;
+      }
+      if(!path)return;
       iconIndex+=1;
       holder.setAttribute('aria-hidden','true');
       holder.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="toolora-icon-stroke-'+iconIndex+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#c9f7ff"/><stop offset="1" stop-color="#b9a8ff"/></linearGradient><filter id="toolora-icon-glow-'+iconIndex+'" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation=".45" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><g stroke="url(#toolora-icon-stroke-'+iconIndex+')" filter="url(#toolora-icon-glow-'+iconIndex+')" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" fill="none">'+path+'</g></svg>';
