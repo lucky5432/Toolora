@@ -13,6 +13,24 @@ nl:{title:'Heeft deze tool geholpen?',text:'Deel deze gratis Toolora-tool:',shar
 tr:{title:'Bu araç size yardımcı oldu mu?',text:'Bu ücretsiz Toolora aracını paylaşın:',share:'Paylaş',wa:'WhatsApp',tg:'Telegram',copy:'Bağlantıyı kopyala',done:'Bağlantı kopyalandı!'}
 };
 const t=copy[lang]||copy.en;
+const relatedCopy={
+en:{title:'Continue with a related tool',items:{'pdf-merge':['PDF splitter','Extract selected pages from a PDF.'],'pdf-split':['PDF merger','Combine several PDF files.'],'pdf-compress':['PDF compressor','Reduce the size of a PDF.'],'pdf-to-jpg':['PDF to JPG','Turn PDF pages into images.'],'jpg-to-pdf':['JPG to PDF','Create a PDF from images.']}},
+de:{title:'Passendes Tool als Nächstes',items:{'pdf-merge':['PDF teilen','Bestimmte Seiten aus einer PDF extrahieren.'],'pdf-split':['PDF zusammenfügen','Mehrere PDF-Dateien kombinieren.'],'pdf-compress':['PDF komprimieren','Die Dateigrösse einer PDF reduzieren.'],'pdf-to-jpg':['PDF zu JPG','PDF-Seiten in Bilder umwandeln.'],'jpg-to-pdf':['JPG zu PDF','Aus Bildern eine PDF erstellen.']}},
+fr:{title:'Continuer avec un outil associé',items:{'pdf-merge':['Diviser un PDF','Extraire certaines pages.'],'pdf-split':['Fusionner des PDF','Combiner plusieurs fichiers PDF.'],'pdf-compress':['Compresser un PDF','Réduire la taille du fichier.'],'pdf-to-jpg':['PDF en JPG','Convertir les pages en images.'],'jpg-to-pdf':['JPG en PDF','Créer un PDF à partir d’images.']}},
+es:{title:'Continúa con una herramienta relacionada',items:{'pdf-merge':['Dividir PDF','Extrae páginas seleccionadas.'],'pdf-split':['Unir PDF','Combina varios archivos PDF.'],'pdf-compress':['Comprimir PDF','Reduce el tamaño del archivo.'],'pdf-to-jpg':['PDF a JPG','Convierte páginas en imágenes.'],'jpg-to-pdf':['JPG a PDF','Crea un PDF a partir de imágenes.']}},
+it:{title:'Continua con uno strumento correlato',items:{'pdf-merge':['Dividi PDF','Estrai le pagine selezionate.'],'pdf-split':['Unisci PDF','Combina più file PDF.'],'pdf-compress':['Comprimi PDF','Riduci le dimensioni del file.'],'pdf-to-jpg':['PDF in JPG','Converti le pagine in immagini.'],'jpg-to-pdf':['JPG in PDF','Crea un PDF dalle immagini.']}},
+pt:{title:'Continue com uma ferramenta relacionada',items:{'pdf-merge':['Dividir PDF','Extraia páginas selecionadas.'],'pdf-split':['Juntar PDF','Combine vários ficheiros PDF.'],'pdf-compress':['Comprimir PDF','Reduza o tamanho do ficheiro.'],'pdf-to-jpg':['PDF para JPG','Converta páginas em imagens.'],'jpg-to-pdf':['JPG para PDF','Crie um PDF a partir de imagens.']}},
+nl:{title:'Ga verder met een bijpassende tool',items:{'pdf-merge':['PDF splitsen','Haal geselecteerde pagina’s eruit.'],'pdf-split':['PDF samenvoegen','Combineer meerdere PDF-bestanden.'],'pdf-compress':['PDF comprimeren','Verklein het PDF-bestand.'],'pdf-to-jpg':['PDF naar JPG','Zet PDF-pagina’s om naar afbeeldingen.'],'jpg-to-pdf':['JPG naar PDF','Maak een PDF van afbeeldingen.']}},
+tr:{title:'İlgili bir araçla devam edin',items:{'pdf-merge':['PDF bölücü','Seçili sayfaları çıkarın.'],'pdf-split':['PDF birleştirici','Birden fazla PDF dosyasını birleştirin.'],'pdf-compress':['PDF sıkıştırıcı','PDF dosyasının boyutunu küçültün.'],'pdf-to-jpg':['PDF’den JPG’ye','PDF sayfalarını görsellere dönüştürün.'],'jpg-to-pdf':['JPG’den PDF’ye','Görsellerden PDF oluşturun.']}}
+};
+const relatedByTool={
+'pdf-merge':['pdf-split','pdf-compress','pdf-to-jpg'],
+'pdf-split':['pdf-merge','pdf-compress','pdf-to-jpg'],
+'pdf-compress':['pdf-merge','pdf-split','pdf-to-jpg'],
+'pdf-to-jpg':['pdf-compress','pdf-merge','jpg-to-pdf'],
+'jpg-to-pdf':['pdf-compress','pdf-merge','pdf-to-jpg']
+};
+const relatedSlugs={'pdf-merge':'pdf-merge','pdf-split':'pdf-split','pdf-compress':'pdf-optimizer','pdf-to-jpg':'pdf-to-jpg','jpg-to-pdf':'jpg-to-pdf'};
 function showShare(){
  if(document.querySelector('.toolora-share-after-use'))return;
  const url=new URL(location.origin+'/');url.searchParams.set('tool',tool);url.searchParams.set('lang',lang);url.searchParams.set('ref','share');
@@ -28,6 +46,21 @@ function showShare(){
  const tg=mk(t.tg,'https://t.me/share/url?url='+encodeURIComponent(url.href)+'&text='+encodeURIComponent(title));
  const cp=mk(t.copy,null);cp.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(url.href);cp.textContent=t.done;}catch(e){cp.textContent=url.href;}});
  row.append(native,wa,tg,cp);section.append(h,p,row);
+ const suggestions=relatedByTool[tool],rc=relatedCopy[lang]||relatedCopy.en;
+ if(suggestions){
+  const related=document.createElement('section');related.className='toolora-related-tools';
+  related.style.cssText='display:block!important;visibility:visible!important;margin:14px 0 0;padding:16px;border:1px solid rgba(120,160,220,.35);border-radius:14px;background:#0b1837;color:#f5f7ff;text-align:left';
+  const heading=document.createElement('h3');heading.textContent=rc.title;heading.style.cssText='font-size:16px;margin:0 0 10px';
+  const cards=document.createElement('div');cards.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:9px';
+  suggestions.forEach(id=>{
+   const item=rc.items[id];if(!item)return;
+   const a=document.createElement('a');a.href='/'+lang+'/'+relatedSlugs[id]+'/';a.style.cssText='display:block;padding:12px;border:1px solid rgba(120,160,220,.3);border-radius:10px;background:#14264c;color:#fff;text-decoration:none';
+   const name=document.createElement('strong');name.textContent=item[0];name.style.cssText='display:block;font-size:14px;margin-bottom:4px';
+   const desc=document.createElement('span');desc.textContent=item[1];desc.style.cssText='display:block;font-size:12px;line-height:1.45;opacity:.85';
+   a.append(name,desc);cards.append(a);
+  });
+  related.append(heading,cards);section.append(related);
+ }
  const active=document.querySelector('#extra-tool-panel:not([hidden]),#advanced-tool-panel:not([hidden])');
  const target=active||document.querySelector('.workspace');
  if(target)target.append(section);
