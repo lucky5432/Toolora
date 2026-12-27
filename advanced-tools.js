@@ -26,8 +26,8 @@
     document.querySelectorAll('.tool').forEach(b=>b.classList.toggle('active',b.dataset.advanced===id));
     const titles={'pdf-merge':'PDF merge','pdf-split':'PDF split','image-compress':'Image compressor','image-resize':'Image resizer','qr':'QR code generator','password':'Password generator'};
     const titleKeys={'pdf-merge':'pdfMerge','pdf-split':'pdfSplit','image-compress':'compress','image-resize':'resize','qr':'qr','password':'password'};$('#tool-title').textContent=window.TooloraI18n?.t(titleKeys[id])||titles[id];
-    if(id==='pdf-merge')shell('Merge PDF files','Select two or more PDF files. They are combined locally in your browser.',fileField('files','PDF files',true,'.pdf'));
-    if(id==='pdf-split')shell('Split PDF','Extract a range of pages into a new PDF. Page numbers start at 1.',fileField('file','PDF file',false,'.pdf')+'<label>First page<input id="first" type="number" min="1" value="1"></label><label>Last page<input id="last" type="number" min="1" value="1"></label>');
+    if(id==='pdf-merge')shell('Merge PDF files','Select two or more PDFs, then change their order before merging. Files stay on your device.',fileField('files','PDF files',true,'.pdf')+'<div id="merge-file-list" class="merge-file-list" aria-live="polite"></div>');
+    if(id==='pdf-split')shell('Split PDF','Extract one or more page ranges. Examples: 1-3, 5, 8-10. Page numbers start at 1.',fileField('file','PDF file',false,'.pdf')+'<label>Pages or ranges<input id="page-ranges" type="text" inputmode="text" value="1" placeholder="1-3, 5, 8-10"></label><p class="advanced-hint">Separate pages and ranges with commas.</p>');
     if(id==='image-compress')shell('Compress an image','Choose an image and output quality. Processing stays on your device.',fileField('file','Image file',false,'image/*')+'<label>Quality <output id="quality-value">75%</output><input id="quality" type="range" min="10" max="95" value="75"></label><label>Output format<select id="format"><option value="image/webp">WebP (small file)</option><option value="image/jpeg">JPEG</option><option value="image/png">PNG (lossless)</option></select></label>');
     if(id==='image-resize')shell('Resize an image','Set the new dimensions in pixels. The aspect ratio can be preserved.',fileField('file','Image file',false,'image/*')+'<label>Width (px)<input id="width" type="number" min="1" max="12000" value="800"></label><label>Height (px)<input id="height" type="number" min="1" max="12000" value="600"></label><label><input id="keep" type="checkbox" checked> Keep aspect ratio</label>');
     if(id==='qr')shell('Create a QR code','Generate a QR code from a URL or any short text. Save it as a PNG.','<label>Text or URL<textarea id="qr-text" rows="3" placeholder="https://example.com"></textarea></label><label>Size<select id="qr-size"><option value="192">192 × 192</option><option value="256" selected>256 × 256</option><option value="512">512 × 512</option></select></label>');
@@ -65,6 +65,11 @@
         }
       }
     }
+    if(id==='pdf-merge'){
+      const input=$('#files',panel),list=$('#merge-file-list',panel);let selected=[];
+      const render=()=>{list.innerHTML='';selected.forEach((file,index)=>{const row=document.createElement('div');row.className='merge-file-row';const name=document.createElement('span');name.textContent=(index+1)+'. '+file.name;name.title=file.name;const controls=document.createElement('span');controls.className='merge-file-controls';[['↑','Move up',-1],['↓','Move down',1],['×','Remove',0]].forEach(([label,title,move])=>{const b=document.createElement('button');b.type='button';b.className='secondary';b.textContent=label;b.title=title;b.setAttribute('aria-label',title+' '+file.name);b.disabled=(move===-1&&index===0)||(move===1&&index===selected.length-1);b.addEventListener('click',()=>{if(move===0)selected.splice(index,1);else{const target=index+move;[selected[index],selected[target]]=[selected[target],selected[index]];}render();});controls.appendChild(b);});row.append(name,controls);list.appendChild(row);});};
+      input.addEventListener('change',()=>{selected=Array.from(input.files||[]);render();});window.TooloraMergeGetFiles=()=>selected.slice();
+    }
     if(id==='image-compress')$('#quality',panel).addEventListener('input',e=>$('#quality-value',panel).textContent=e.target.value+'%');
     $('#advanced-run',panel).addEventListener('click',run);
     if(id==='password'){
@@ -95,7 +100,7 @@
           return doc;
         };
         if(active==='pdf-merge'){
-          const files=[...$('#files',panel).files];if(files.length<2)throw Error('Select at least two PDF files.');
+          const files=window.TooloraMergeGetFiles?window.TooloraMergeGetFiles():[...$('#files',panel).files];if(files.length<2)throw Error('Select at least two PDF files.');
           if(files.reduce((sum,f)=>sum+f.size,0)>200*1024*1024)throw Error('The combined PDF input size must not exceed 200 MB.');
           const merged=await PDFDocument.create();
           for(const f of files){const src=await readPdf(f);const pages=await merged.copyPages(src,src.getPageIndices());pages.forEach(p=>merged.addPage(p));}
@@ -103,11 +108,13 @@
           download(new Blob([bytes],{type:'application/pdf'}),'toolora-merged.pdf');
         }else{
           const f=$('#file',panel).files[0];if(!f)throw Error('Choose a PDF file.');
-          const src=await readPdf(f),count=src.getPageCount(),first=Number($('#first',panel).value),last=Number($('#last',panel).value);
-          if(!Number.isInteger(first)||!Number.isInteger(last)||first<1||last<first||last>count)throw Error('Enter a valid whole-number page range. This PDF has '+count+' pages.');
-          const out=await PDFDocument.create();const pages=await out.copyPages(src,Array.from({length:last-first+1},(_,i)=>first-1+i));pages.forEach(p=>out.addPage(p));
+          const src=await readPdf(f),count=src.getPageCount(),raw=$('#page-ranges',panel).value.trim();
+          if(!raw)throw Error('Enter at least one page or page range.');
+          const indices=[];for(const part of raw.split(',')){const m=part.trim().match(/^(\\d+)(?:\\s*-\\s*(\\d+))?$/);if(!m)throw Error('Use a format such as 1-3, 5, 8-10.');const first=Number(m[1]),last=Number(m[2]||m[1]);if(!Number.isInteger(first)||!Number.isInteger(last)||first<1||last<first||last>count)throw Error('Page range '+part.trim()+' is invalid. This PDF has '+count+' pages.');for(let n=first;n<=last;n++){if(indices.includes(n-1))throw Error('Page '+n+' appears more than once.');indices.push(n-1);}}
+          if(indices.length>count)throw Error('Too many pages selected.');
+          const out=await PDFDocument.create();const pages=await out.copyPages(src,indices);pages.forEach(p=>out.addPage(p));
           const bytes=await out.save();if(!bytes.length)throw Error('The split PDF could not be created.');
-          download(new Blob([bytes],{type:'application/pdf'}),'toolora-pages-'+first+'-'+last+'.pdf');
+          download(new Blob([bytes],{type:'application/pdf'}),'toolora-pages-selected.pdf');
         }
       }
       if(active==='image-compress'||active==='image-resize'){
@@ -167,6 +174,6 @@
   }
   document.addEventListener('click',e=>{const b=e.target.closest('[data-advanced]');if(b){e.preventDefault();e.stopImmediatePropagation();open(b.dataset.advanced);return;}const normal=e.target.closest('.tool[data-tool]');if(normal){panel.hidden=true;setBaseVisible(true);document.querySelectorAll('.tool').forEach(x=>x.classList.toggle('active',x===normal));}},true);
   const style=document.createElement('style');
-  style.textContent='[hidden]{display:none!important}#advanced-tool-panel{padding-top:18px}#advanced-tool-panel[hidden]{display:none}.advanced-intro h3{font:700 22px Manrope,sans-serif;margin:0 0 5px}.advanced-intro p{color:var(--muted);font-size:13px;margin:0 0 18px}.advanced-fields{display:grid;gap:14px}.advanced-fields label{display:grid;gap:7px}.advanced-fields input:not([type=checkbox]):not([type=range]),.advanced-fields select,.advanced-fields textarea{width:100%;padding:11px;border:1px solid var(--line);border-radius:9px;font:inherit}.advanced-fields input[type=file]{font-size:13px}.advanced-fields input[type=checkbox]{width:auto;margin-right:8px}.password-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.password-options label{display:flex;align-items:center;gap:5px}.advanced-fields input[type=range]{width:100%}.advanced-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:18px}.advanced-actions a{display:inline-block;text-decoration:none}.advanced-actions button:disabled{opacity:.6}#advanced-status{min-height:22px;color:#21845b;font-size:13px;margin:12px 0}#advanced-preview canvas{max-width:100%;height:auto;margin:12px 0}#password-result{font-family:ui-monospace,monospace;font-size:16px;min-height:48px!important}';
+  style.textContent='.merge-file-list{display:grid;gap:8px;margin-top:12px}.merge-file-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 11px;border:1px solid var(--line);border-radius:9px;background:var(--surface,transparent);min-width:0}.merge-file-row>span:first-child{overflow-wrap:anywhere;font-size:13px}.merge-file-controls{display:flex;gap:5px;flex-shrink:0}.merge-file-controls button{min-width:34px;padding:6px 9px}.advanced-hint{font-size:12px;color:var(--muted);margin:0}[hidden]{display:none!important}#advanced-tool-panel{padding-top:18px}#advanced-tool-panel[hidden]{display:none}.advanced-intro h3{font:700 22px Manrope,sans-serif;margin:0 0 5px}.advanced-intro p{color:var(--muted);font-size:13px;margin:0 0 18px}.advanced-fields{display:grid;gap:14px}.advanced-fields label{display:grid;gap:7px}.advanced-fields input:not([type=checkbox]):not([type=range]),.advanced-fields select,.advanced-fields textarea{width:100%;padding:11px;border:1px solid var(--line);border-radius:9px;font:inherit}.advanced-fields input[type=file]{font-size:13px}.advanced-fields input[type=checkbox]{width:auto;margin-right:8px}.password-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.password-options label{display:flex;align-items:center;gap:5px}.advanced-fields input[type=range]{width:100%}.advanced-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:18px}.advanced-actions a{display:inline-block;text-decoration:none}.advanced-actions button:disabled{opacity:.6}#advanced-status{min-height:22px;color:#21845b;font-size:13px;margin:12px 0}#advanced-preview canvas{max-width:100%;height:auto;margin:12px 0}#password-result{font-family:ui-monospace,monospace;font-size:16px;min-height:48px!important}';
   document.head.appendChild(style);
 })();
