@@ -168,5 +168,6 @@ input::placeholder,textarea::placeholder{color:#aab6d2;opacity:1}
 
 
 /* Render the supplied 512px Toolora PNG artwork inside each tool icon. */
-.tool .tool-icon.tool-icon-png{padding:0!important;overflow:hidden!important;background:transparent!important;border:0!important;box-shadow:none!important;}
-.tool .tool-icon-png img{display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit;}
+.tool .tool-icon.tool-icon-png{width:44px!important;height:44px!important;flex:0 0 44px!important;padding:3px!important;overflow:hidden!important;background:transparent!important;border:0!important;box-shadow:none!important;}
+.tool .tool-icon-png img{display:block;width:100%;height:100%;object-fit:contain!important;object-position:center;border-radius:10px;}
+@media(max-width:760px){.tool-category-items .tool .tool-icon.tool-icon-png,.tool .tool-icon.tool-icon-png{width:42px!important;height:42px!important;flex-basis:42px!important;padding:2px!important;}}
