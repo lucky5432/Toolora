@@ -110,7 +110,7 @@
           const f=$('#file',panel).files[0];if(!f)throw Error('Choose a PDF file.');
           const src=await readPdf(f),count=src.getPageCount(),raw=$('#page-ranges',panel).value.trim();
           if(!raw)throw Error('Enter at least one page or page range.');
-          const indices=[];for(const part of raw.split(',')){const m=part.trim().match(/^(\\d+)(?:\\s*-\\s*(\\d+))?$/);if(!m)throw Error('Use a format such as 1-3, 5, 8-10.');const first=Number(m[1]),last=Number(m[2]||m[1]);if(!Number.isInteger(first)||!Number.isInteger(last)||first<1||last<first||last>count)throw Error('Page range '+part.trim()+' is invalid. This PDF has '+count+' pages.');for(let n=first;n<=last;n++){if(indices.includes(n-1))throw Error('Page '+n+' appears more than once.');indices.push(n-1);}}
+          const indices=[];for(const part of raw.split(',')){const m=part.trim().match(/^(\d+)(?:\s*-\s*(\d+))?$/);if(!m)throw Error('Use a format such as 1-3, 5, 8-10.');const first=Number(m[1]),last=Number(m[2]||m[1]);if(!Number.isInteger(first)||!Number.isInteger(last)||first<1||last<first||last>count)throw Error('Page range '+part.trim()+' is invalid. This PDF has '+count+' pages.');for(let n=first;n<=last;n++){if(indices.includes(n-1))throw Error('Page '+n+' appears more than once.');indices.push(n-1);}}
           if(indices.length>count)throw Error('Too many pages selected.');
           const out=await PDFDocument.create();const pages=await out.copyPages(src,indices);pages.forEach(p=>out.addPage(p));
           const bytes=await out.save();if(!bytes.length)throw Error('The split PDF could not be created.');
