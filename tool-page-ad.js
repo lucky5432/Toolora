@@ -14,6 +14,7 @@
     try { sessionStorage.setItem(key, '1'); } catch (_) {}
   });
   var script = document.createElement('script');
+  script.settings = {};
   script.async = true;
   script.src = '//imperturbablemodel.com/baXPVcsMd.GClq0qYQWFcy/Jebme9/uHZfUclzkBPrTkcr3INPzQQY5eNuD-kftkN/zdcV3bNTDXkd1NMwwu';
   script.referrerPolicy = 'no-referrer-when-downgrade';
