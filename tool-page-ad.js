@@ -13,10 +13,18 @@
     section.hidden = true;
     try { sessionStorage.setItem(key, '1'); } catch (_) {}
   });
-  var script = document.createElement('script');
-  script.settings = {};
-  script.async = true;
-  script.src = '//imperturbablemodel.com/bnXDVTsgd.GolR0/YyWtc-/PeMmO9huMZXUaluk/PvT/cQ3yNFzIQk5ZNYDDkStKN/zHcL3zNZDXkp1-MnwY';
-  script.referrerPolicy = 'no-referrer-when-downgrade';
-  slot.appendChild(script);
+
+  // Execute the exact HilltopAds zone loader supplied for this second ad placement.
+  var loader = document.createElement('script');
+  loader.text = '(function(zjvv){\\n' +
+    'var d = document,\\n' +
+    '    s = d.createElement(\\'script\\'),\\n' +
+    '    l = d.currentScript || d.scripts[d.scripts.length - 1];\\n' +
+    's.settings = zjvv || {};\\n' +
+    's.src = "\\\\/\\\\/imperturbablemodel.com\\\\/bnXDVTsgd.GolR0\\\\/YyWtc-\\\\/PeMmO9huMZXUaluk\\\\/PvT\\\\/cQ3yNFzIQk5ZNYDDkStKN\\\\/zHcL3zNZDXkp1-MnwY";\\n' +
+    's.async = true;\\n' +
+    's.referrerPolicy = \'no-referrer-when-downgrade\';\\n' +
+    'l.parentNode.insertBefore(s, l);\\n' +
+    '})({});';
+  slot.appendChild(loader);
 })();
