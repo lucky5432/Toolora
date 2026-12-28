@@ -12,7 +12,32 @@ const reverseAliases={};Object.entries(aliases).forEach(([canonical,localized])=
 const parts=location.pathname.split('/').filter(Boolean),currentLang=langs.includes(parts[0])?parts[0]:'en';
 const slug=parts.length>1?parts[1]:(parts[0]||'');
 const canonicalSlug=reverseAliases[currentLang+'/'+slug]||slug;
-const tool=p.get('tool')||known[location.pathname]||known['/en/'+canonicalSlug+'/'];const adSrc='//imperturbablemodel.com/b/X-Vds/d.GqlJ0NY/Wccn/qe/mM9qu/Z/U/l/kCPdTYcQ3FNfzAQu5YNLDUk/t_NxzjcB3/NzDYkP1qMewC';if(!document.querySelector('script[src*="imperturbablemodel.com"]')){const ad=document.createElement('script');ad.async=true;ad.src=adSrc;ad.referrerPolicy='no-referrer-when-downgrade';const footer=document.querySelector('footer');if(footer)document.body.insertBefore(ad,footer);else document.body.appendChild(ad);}if(!tool)return;
+const tool=p.get('tool')||known[location.pathname]||known['/en/'+canonicalSlug+'/'];
+// Ensure every dedicated tool explainer page has a bottom ad slot. Pages with
+// an existing HilltopAds loader keep their current placement and are not duplicated.
+if (tool && !document.querySelector('script[src*="imperturbablemodel.com"]')) {
+  const footer = document.querySelector('footer');
+  if (footer) {
+    const section = document.createElement('section');
+    section.className = 'toolora-ad-section';
+    section.setAttribute('aria-label', 'Werbung');
+    section.innerHTML = '<div class="toolora-ad-slot"><div class="toolora-ad-heading"><span>Werbung</span></div><div class="toolora-ad-content"></div></div>';
+    footer.parentNode.insertBefore(section, footer);
+    const slot = section.querySelector('.toolora-ad-content');
+    const loader = document.createElement('script');
+    loader.textContent = `(function(zjvv){
+      var d = document,
+          s = d.createElement('script'),
+          l = d.currentScript || d.scripts[d.scripts.length - 1];
+      s.settings = zjvv || {};
+      s.src = "//imperturbablemodel.com/bnXDVTsgd.GolR0/YyWtc-/PeMmO9huMZXUaluk/PvT/cQ3yNFzIQk5ZNYDDkStKN/zHcL3zNZDXkp1-MnwY";
+      s.async = true;
+      s.referrerPolicy = 'no-referrer-when-downgrade';
+      l.parentNode.insertBefore(s, l);
+    })({});`;
+    slot.appendChild(loader);
+  }
+}const adSrc='//imperturbablemodel.com/b/X-Vds/d.GqlJ0NY/Wccn/qe/mM9qu/Z/U/l/kCPdTYcQ3FNfzAQu5YNLDUk/t_NxzjcB3/NzDYkP1qMewC';if(!document.querySelector('script[src*="imperturbablemodel.com"]')){const ad=document.createElement('script');ad.async=true;ad.src=adSrc;ad.referrerPolicy='no-referrer-when-downgrade';const footer=document.querySelector('footer');if(footer)document.body.insertBefore(ad,footer);else document.body.appendChild(ad);}if(!tool)return;
 const lang=currentLang;
 const href='/?tool='+encodeURIComponent(tool)+'&lang='+encodeURIComponent(lang)+'#tools';
 document.querySelectorAll('main a[href*="#tools"],main a[href="/#tools"]').forEach(a=>{a.href=href});
