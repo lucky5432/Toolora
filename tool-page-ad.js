@@ -14,17 +14,17 @@
     try { sessionStorage.setItem(key, '1'); } catch (_) {}
   });
 
-  // Execute the exact HilltopAds zone loader supplied for this second ad placement.
+  // The HilltopAds code is an inline loader, not a script URL by itself.
   var loader = document.createElement('script');
-  loader.text = '(function(zjvv){\\n' +
-    'var d = document,\\n' +
-    '    s = d.createElement(\\'script\\'),\\n' +
-    '    l = d.currentScript || d.scripts[d.scripts.length - 1];\\n' +
-    's.settings = zjvv || {};\\n' +
-    's.src = "\\\\/\\\\/imperturbablemodel.com\\\\/bnXDVTsgd.GolR0\\\\/YyWtc-\\\\/PeMmO9huMZXUaluk\\\\/PvT\\\\/cQ3yNFzIQk5ZNYDDkStKN\\\\/zHcL3zNZDXkp1-MnwY";\\n' +
-    's.async = true;\\n' +
-    's.referrerPolicy = \'no-referrer-when-downgrade\';\\n' +
-    'l.parentNode.insertBefore(s, l);\\n' +
-    '})({});';
+  loader.textContent = `(function(zjvv){
+    var d = document,
+        s = d.createElement('script'),
+        l = d.currentScript || d.scripts[d.scripts.length - 1];
+    s.settings = zjvv || {};
+    s.src = "//imperturbablemodel.com/bnXDVTsgd.GolR0/YyWtc-/PeMmO9huMZXUaluk/PvT/cQ3yNFzIQk5ZNYDDkStKN/zHcL3zNZDXkp1-MnwY";
+    s.async = true;
+    s.referrerPolicy = 'no-referrer-when-downgrade';
+    l.parentNode.insertBefore(s, l);
+  })({});`;
   slot.appendChild(loader);
 })();
