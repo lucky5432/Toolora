@@ -230,3 +230,12 @@ input::placeholder,textarea::placeholder{color:#aab6d2;opacity:1}
 #toolora-ad-content iframe,#toolora-ad-content img{max-width:100%}
 .toolora-ad-section[hidden],.toolora-ad-slot[hidden]{display:none!important}
 @media(max-width:760px){.toolora-ad-section{margin:-24px auto 42px;padding:0 14px}.toolora-ad-slot{padding:8px;border-radius:13px}}
+
+/* Additional ad placement shown only after a visitor opens a specific tool */
+.tool-page-ad{max-width:1160px;margin:34px auto 0;padding:0 28px}
+.tool-page-ad-slot{position:relative;max-width:728px;min-height:0;margin:0 auto;padding:10px 12px 14px;border:1px solid rgba(151,178,255,.2);border-radius:16px;background:rgba(8,22,51,.72);overflow:hidden}
+.tool-page-ad-heading{display:flex;align-items:center;justify-content:space-between;min-height:28px;margin-bottom:6px;color:#9eafd2;font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase}
+#tool-page-ad-close{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border:1px solid rgba(151,178,255,.28);border-radius:50%;background:#14264b;color:#fff;font:400 23px/1 system-ui,sans-serif;cursor:pointer;touch-action:manipulation}
+.tool-page-ad-content{display:flex;justify-content:center;align-items:center;min-height:0;max-width:100%;overflow:hidden}
+.tool-page-ad-content iframe,.tool-page-ad-content img{max-width:100%;height:auto}
+@media(max-width:640px){.tool-page-ad{margin-top:24px;padding:0 16px}}
