@@ -16,7 +16,7 @@
   var script = document.createElement('script');
   script.settings = {};
   script.async = true;
-  script.src = '//imperturbablemodel.com/baXPVcsMd.GClq0qYQWFcy/Jebme9/uHZfUclzkBPrTkcr3INPzQQY5eNuD-kftkN/zdcV3bNTDXkd1NMwwu';
+  script.src = '//imperturbablemodel.com/b/XHV_sZd.Gglo0cYzWIcQ/keAm/9zuKZCUeloktPhTkc/3INuz/Qr5FN_Dvk_tONJzZcK3ANFDIkp1/MIwv';
   script.referrerPolicy = 'no-referrer-when-downgrade';
   slot.appendChild(script);
 })();
