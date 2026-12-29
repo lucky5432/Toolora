@@ -25,7 +25,7 @@
 
   var s = d.createElement('script');
   s.settings = options || {};
-  s.src = "//unfoldedtrade.com/bGXNVvs.drGvl/0CYbWycu/-eLm/9WuoZGUIlckjPHT/cz3JOZTHkg4DMxD/U/t/NEz/cB5zOpTGg/w/OiQd";
+  s.src = "//unfoldedtrade.com/b/XaV.sqdlGOlC0IY/WEcN/EeYms9/uqZcU/lekdP-Tsc/3/O-TGk/4BMlDCUJtINiztc/5WOKTpg/w/OIQI";
   s.async = true;
   s.referrerPolicy = 'no-referrer-when-downgrade';
   slot.appendChild(s);
