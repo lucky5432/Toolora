@@ -1,9 +1,11 @@
-(function () {
+(function (options) {
   if (window.__tooloraHilltopAdsLoaded) return;
+
   var d = document;
   var section = d.getElementById('toolora-ad-section');
   var slot = d.getElementById('toolora-ad-content');
   var close = d.getElementById('toolora-ad-close');
+
   if (!section || !slot || !close) return;
 
   var dismissedKey = 'toolora_ad_dismissed_session';
@@ -20,10 +22,11 @@
   });
 
   window.__tooloraHilltopAdsLoaded = true;
+
   var s = d.createElement('script');
-  s.settings = {};
-  s.src = "//unfoldedtrade.com/bEXEVfsSd.GXlx0DYAWLcI/ce/mn9duCZ/UAl_kXP/T/cc3/NNzfQb5kNRD/kVtVN/zUcS3CNfDCkz1gMTwk";
+  s.settings = options || {};
+  s.src = "//unfoldedtrade.com/bGXNVvs.drGvl/0CYbWycu/-eLm/9WuoZGUIlckjPHT/cz3JOZTHkg4DMxD/U/t/NEz/cB5zOpTGg/w/OiQd";
   s.async = true;
   s.referrerPolicy = 'no-referrer-when-downgrade';
   slot.appendChild(s);
-})();
+})({});
