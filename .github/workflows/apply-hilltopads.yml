@@ -4,6 +4,7 @@ on:
     branches: [main]
     paths:
       - '.github/scripts/apply-hilltopads.mjs'
+      - '.github/workflows/apply-hilltopads.yml'
 permissions:
   contents: write
 jobs:
@@ -22,7 +23,7 @@ jobs:
       - name: Commit cleanup
         run: |
           git config user.name "github-actions[bot]"
-          git config user.email "41898282+users.noreply.github.com"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add '*.html' ':(glob)**/*.html'
           if git diff --cached --quiet; then
             echo "No legacy placements found."
