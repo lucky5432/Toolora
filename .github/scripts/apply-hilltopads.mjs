@@ -1,10 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-// Trigger the one-time site-wide ad loader normalization.
 const root = process.cwd();
-const excluded = /(^|\/)(privacy|datenschutz|impressum|imprint|mentions-legales|aviso-legal|note-legali)(\/|\.|$)/i;
-const tag = '<script src="/hilltopads-loader.js?v=1" defer></script>';
 let changed = 0;
 
 function walk(dir) {
@@ -13,15 +10,16 @@ function walk(dir) {
     const full = path.join(dir, entry.name);
     if (entry.isDirectory()) walk(full);
     else if (entry.isFile() && entry.name.endsWith('.html')) {
-      const rel = path.relative(root, full).replaceAll(path.sep, '/');
-      if (excluded.test(rel)) continue;
       let html = fs.readFileSync(full, 'utf8');
       const before = html;
-      html = html.replace(/<script\b(?=[^>]*src=["'](?:https?:)?\/\/imperturbablemodel\.com\/b\/X-Vds\/)[^>]*>[\s\S]*?<\/script>\s*/gi, '');
-      if (!html.includes('/hilltopads-loader.js')) {
-        if (html.includes('</body>')) html = html.replace('</body>', tag + '\n</body>');
-        else if (html.includes('</html>')) html = html.replace('</html>', tag + '\n</html>');
-      }
+
+      // Remove legacy HilltopAds scripts and loader references only.
+      html = html.replace(/<script\b(?=[^>]*src=["'](?:https?:)?\/\/imperturbablemodel\.com\/)[^>]*>[\s\S]*?<\/script>\s*/gi, '');
+      html = html.replace(/<script\b(?=[^>]*src=["'][^"']*hilltopads[^"']*["'])[^>]*>[\s\S]*?<\/script>\s*/gi, '');
+      html = html.replace(/<script\b[^>]*>\s*\(function\(smmchf\)[\s\S]*?imperturbablemodel\.com[\s\S]*?<\/script>\s*/gi, '');
+      html = html.replace(/<script\s+src=["'][^"']*\/(?:hilltopads-loader|tool-page-ad)\.js[^"']*["'][^>]*>\s*<\/script>\s*/gi, '');
+      html = html.replace(/<div\b[^>]*id=["'](?:toolora-ad-section|tool-page-ad)["'][^>]*>[\s\S]*?<\/div>\s*/gi, '');
+
       if (html !== before) {
         fs.writeFileSync(full, html);
         changed++;
@@ -29,5 +27,6 @@ function walk(dir) {
     }
   }
 }
+
 walk(root);
-console.log('Updated HTML pages:', changed);
+console.log('Removed legacy HilltopAds placements from HTML pages:', changed);
