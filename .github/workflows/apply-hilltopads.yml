@@ -1,4 +1,4 @@
-name: Apply shared HilltopAds loader
+name: Remove legacy HilltopAds placements
 on:
   push:
     branches: [main]
@@ -7,7 +7,7 @@ on:
 permissions:
   contents: write
 jobs:
-  apply-loader:
+  cleanup:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -17,16 +17,16 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Apply loader to public pages
+      - name: Remove legacy ad placements
         run: node .github/scripts/apply-hilltopads.mjs
-      - name: Commit changes
+      - name: Commit cleanup
         run: |
           git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config user.email "41898282+users.noreply.github.com"
           git add '*.html' ':(glob)**/*.html'
           if git diff --cached --quiet; then
-            echo "No HTML changes needed."
+            echo "No legacy placements found."
           else
-            git commit -m "Load HilltopAds consistently on public pages"
+            git commit -m "Remove legacy HilltopAds placements site-wide"
             git push origin HEAD:main
           fi
